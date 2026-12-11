@@ -1,9 +1,7 @@
 export type SectionId = 
   | 'beranda'
-  | 'tentang'
-  | 'informasi'
-  | 'tips'
-  | 'lokasi'
+  | 'paket'
+  | 'galeri'
   | 'kontak';
 
 export interface NavItem {

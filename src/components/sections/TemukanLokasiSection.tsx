@@ -12,8 +12,8 @@ import {
   useMapsLibrary,
 } from '@vis.gl/react-google-maps';
 import { ExternalLink, MapPin, Navigation } from 'lucide-react';
+import { useCms } from '../../context/CmsContext';
 
-const GOOGLE_MAPS_SHARE_URL = 'https://maps.app.goo.gl/nazyEZWroi8XHwcQ9';
 const PLACE_QUERY = 'Rumah Makan Cikal Gading Tuntang';
 const EMBED_FALLBACK_URL =
   'https://maps.google.com/maps?q=Rumah+Makan+Cikal+Gading+Tuntang&t=&z=16&ie=UTF8&iwloc=&output=embed';
@@ -156,9 +156,9 @@ const InteractivePlaceMap: React.FC<InteractivePlaceMapProps> = ({
 
   if (!placeDetails) {
     return (
-      <div className="w-full h-full flex flex-col items-center justify-center bg-[#0A192F]/5 text-[#0A192F] p-6 text-center">
-        <div className="w-10 h-10 rounded-full border-2 border-[#C5A059] border-t-transparent animate-spin mb-3" />
-        <p className="text-sm font-medium text-[#0A192F]">
+      <div className="w-full h-full flex flex-col items-center justify-center bg-[#FBF9F5] text-[#1E1B16] p-6 text-center">
+        <div className="w-10 h-10 rounded-full border-2 border-[#C8A96A] border-t-transparent animate-spin mb-3" />
+        <p className="text-sm font-medium text-[#1E1B16]">
           Memuat peta interaktif Rumah Makan Cikal Gading Tuntang...
         </p>
       </div>
@@ -186,23 +186,23 @@ const InteractivePlaceMap: React.FC<InteractivePlaceMapProps> = ({
         title={placeDetails.displayName}
         onClick={() => setInfoOpen((prev) => !prev)}
       >
-        <Pin background="#0A192F" borderColor="#C5A059" glyphColor="#C5A059" scale={1.15} />
+        <Pin background="#064E3B" borderColor="#C8A96A" glyphColor="#DFC793" scale={1.15} />
       </AdvancedMarker>
 
       {infoOpen && marker && (
         <InfoWindow anchor={marker} onCloseClick={() => setInfoOpen(false)} maxWidth={280}>
-          <div className="p-1 text-[#0A192F] font-sans">
-            <p className="font-bold text-sm text-[#0A192F] leading-snug">
+          <div className="p-1 text-[#14221D] font-sans">
+            <p className="font-bold text-sm text-[#063B2C] leading-snug">
               {placeDetails.displayName}
             </p>
-            <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+            <p className="text-xs text-[#44564F] mt-1 leading-relaxed">
               {placeDetails.formattedAddress}
             </p>
             <a
               href={directionsHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-[#9A7B38] hover:text-[#0A192F] underline"
+              className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-[#065F46] hover:text-[#9E7F43] underline"
             >
               <span>Buka Petunjuk Arah</span>
               <ExternalLink className="w-3 h-3" />
@@ -217,6 +217,7 @@ const InteractivePlaceMap: React.FC<InteractivePlaceMapProps> = ({
 export const TemukanLokasiSection: React.FC<TemukanLokasiSectionProps> = ({
   quotaExceeded = false,
 }) => {
+  const { siteConfig } = useCms();
   const apiKey = getGoogleMapsApiKey();
   const [resolvedPlace, setResolvedPlace] = useState<ResolvedPlaceDetails | null>(null);
 
@@ -229,58 +230,57 @@ export const TemukanLokasiSection: React.FC<TemukanLokasiSectionProps> = ({
       )}`;
 
   return (
-    <section
+    <div
       id="temukan-lokasi"
       aria-labelledby="temukan-lokasi-heading"
-      className="py-16 sm:py-20 bg-[#FAF7F2] border-t border-[#C5A059]/20"
+      className="py-24 sm:py-28 bg-white border-t border-[#C8A96A]/30"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#9A7B38] block mb-2 font-sans">
+        <div className="text-center max-w-3xl mx-auto mb-12">
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#065F46] block mb-2.5 font-sans">
             Peta Interaktif Konsultasi Tatap Muka
           </span>
           <h2
             id="temukan-lokasi-heading"
-            className="font-serif-luxury text-3xl sm:text-4xl text-[#0A192F] font-bold tracking-wide uppercase mb-4"
+            className="font-serif-luxury text-3xl sm:text-5xl text-[#063B2C] font-bold tracking-wide uppercase mb-4"
           >
             TEMUKAN LOKASI KAMI
           </h2>
-          <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-            Kunjungi titik temu konsultasi Umroh & Haji bersama <strong>Hj. IDA R</strong> di{' '}
-            <strong className="text-[#0A192F]">Rumah Makan Cikal Gading Tuntang</strong>. Gunakan
+          <p className="text-sm sm:text-base text-[#44564F] leading-relaxed font-light">
+            Kunjungi titik temu konsultasi Umroh &amp; Haji bersama <strong className="text-[#063B2C]">{siteConfig.ownerName}</strong> di{' '}
+            <strong className="text-[#063B2C]">{siteConfig.addressName}</strong>. Gunakan
             peta interaktif di bawah ini untuk melihat lokasi secara langsung atau memulai navigasi.
           </p>
         </div>
 
         {/* Interactive Map Card */}
-        <div className="bg-white rounded-2xl border border-[#C5A059]/30 shadow-md overflow-hidden">
+        <div className="bg-white rounded-3xl border border-[#C8A96A]/40 shadow-sm overflow-hidden">
           {/* Top Location Bar & CTA Buttons */}
-          <div className="p-5 sm:p-6 bg-[#0A192F] text-white flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 border-b border-[#C5A059]/30">
+          <div className="p-6 sm:p-7 bg-[#FAF8F3] text-[#14221D] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 border-b border-[#C8A96A]/30">
             <div className="flex items-start gap-3.5">
-              <div className="w-11 h-11 rounded-full bg-[#C5A059]/15 border border-[#C5A059]/40 text-[#C5A059] flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-11 h-11 rounded-full bg-[#064E3B] border border-[#C8A96A]/60 text-[#DFC793] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
                 <MapPin className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-widest text-[#C5A059] block">
-                  Lokasi Pertemuan & Konsultasi
+                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9E7F43] block">
+                  Lokasi Pertemuan &amp; Konsultasi
                 </span>
-                <h3 className="font-serif-luxury text-xl sm:text-2xl font-bold text-white mt-0.5">
-                  Rumah Makan Cikal Gading Tuntang
+                <h3 className="font-serif-luxury text-xl sm:text-2xl font-bold text-[#063B2C] mt-0.5">
+                  {siteConfig.addressName}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-300 mt-1">
-                  {resolvedPlace?.formattedAddress ||
-                    'Jl. Fatmawati, Cikal, Kec. Tuntang, Kabupaten Semarang, Jawa Tengah (Area Salatiga & Tuntang)'}
+                <p className="text-xs sm:text-sm text-[#44564F] mt-1 font-light">
+                  {resolvedPlace?.formattedAddress || siteConfig.addressDetail}
                 </p>
               </div>
             </div>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
               <a
-                href={GOOGLE_MAPS_SHARE_URL}
+                href={siteConfig.mapsShareUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-[#C5A059] text-[#C5A059] hover:bg-[#C5A059] hover:text-[#0A192F] text-xs font-bold uppercase tracking-wider transition-colors text-center"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border border-[#C8A96A] text-[#9E7F43] hover:bg-[#FAF8F3] hover:text-[#063B2C] text-xs font-bold uppercase tracking-wider transition-colors text-center bg-white"
               >
                 <ExternalLink className="w-4 h-4 shrink-0" />
                 <span>LIHAT LOKASI DI GOOGLE MAPS</span>
@@ -290,16 +290,16 @@ export const TemukanLokasiSection: React.FC<TemukanLokasiSectionProps> = ({
                 href={directionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#C5A059] hover:bg-[#D4B370] text-[#0A192F] text-xs font-bold uppercase tracking-wider transition-colors shadow-sm text-center"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#065F46] to-[#059669] hover:brightness-110 text-white border border-[#C8A96A]/45 text-xs font-bold uppercase tracking-wider transition-all shadow-2xs text-center"
               >
-                <Navigation className="w-4 h-4 shrink-0" />
+                <Navigation className="w-4 h-4 shrink-0 text-[#DFC793]" />
                 <span>PETUNJUK ARAH</span>
               </a>
             </div>
           </div>
 
           {/* Responsive Map Container with Explicit Height */}
-          <div className="relative w-full h-[340px] sm:h-[420px] lg:h-[460px] bg-[#FAF7F2]">
+          <div className="relative w-full h-[340px] sm:h-[420px] lg:h-[460px] bg-[#FAF8F3]">
             {apiKey && !quotaExceeded ? (
               <APIProvider apiKey={apiKey} libraries={['places', 'marker']} language="id" region="ID">
                 <InteractivePlaceMap
@@ -320,6 +320,6 @@ export const TemukanLokasiSection: React.FC<TemukanLokasiSectionProps> = ({
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 };

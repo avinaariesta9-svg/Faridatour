@@ -1,0 +1,190 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Public website copy, contact numbers, owner identity, and section settings managed by authenticated admins.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 250 },
+        "logoUrl": { "type": "string", "maxLength": 1000 },
+        "cityLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "heroTitle": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "heroSubtitle": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "heroImageUrl": { "type": "string", "maxLength": 1000 },
+        "pillar1Title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "pillar1Desc": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "pillar2Title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "pillar2Desc": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "pillar3Title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "pillar3Desc": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "ownerRole": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "ownerCity": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "aboutHeading": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "aboutQuote": { "type": "string", "minLength": 1, "maxLength": 700 },
+        "aboutProfileImageUrl": { "type": "string", "maxLength": 1000 },
+        "aboutCtaHeading": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "aboutCtaDesc": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "paketHeading": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "paketDesc": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "galeriHeading": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "galeriDesc": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "panduanTitle": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "panduanDesc": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "fasilitasTitle": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "fasilitasDesc": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "hotelTaxiTitle": { "type": "string", "maxLength": 150 },
+        "hotelTaxiContactName": { "type": "string", "maxLength": 100 },
+        "hotelTaxiWhatsappNumber": { "type": "string", "pattern": "^[0-9]{8,20}$", "maxLength": 20 },
+        "hotelTaxiWhatsappDisplay": { "type": "string", "maxLength": 30 },
+        "hotelTaxiServices": { "type": "string", "maxLength": 600 },
+        "hotelTaxiNote": { "type": "string", "maxLength": 300 },
+        "partnerProfileImageUrl": { "type": "string", "maxLength": 1000 },
+        "lokasiHeading": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "lokasiDesc": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "kontakHeading": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "kontakDesc": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "whatsappNumber": { "type": "string", "pattern": "^[0-9]{8,20}$", "minLength": 8, "maxLength": 20 },
+        "whatsappDisplay": { "type": "string", "minLength": 6, "maxLength": 25 },
+        "whatsappDefaultMessage": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 150 },
+        "addressName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "addressDetail": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "mapsShareUrl": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "serviceAreaText": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "disclaimerText": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 }
+      },
+      "required": [
+        "brandName",
+        "heroTitle",
+        "heroSubtitle",
+        "ownerName",
+        "whatsappNumber",
+        "whatsappDisplay",
+        "email",
+        "addressName",
+        "disclaimerText",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "ServiceItem": {
+      "title": "ServiceItem",
+      "description": "Umroh/Haji programs, consultation service pillars, and educational guide sections managed by admins.",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "enum": ["program", "layanan", "panduan"] },
+        "category": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "priceLabel": { "type": "string", "maxLength": 150 },
+        "durationLabel": { "type": "string", "maxLength": 150 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "imageAlt": { "type": "string", "maxLength": 250 },
+        "points": { "type": "array" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 }
+      },
+      "required": ["kind", "category", "title", "summary", "points", "order", "updatedAt", "updatedBy"]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "Blog and featured home articles managed by admins.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "category": {
+          "type": "string",
+          "enum": ["Tips Umroh", "Informasi Haji", "Persiapan Keberangkatan", "Edukasi Keuangan"]
+        },
+        "readTime": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "imageAlt": { "type": "string", "maxLength": 250 },
+        "featured": { "type": "boolean" },
+        "snippet": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "needsVerification": { "type": "boolean" },
+        "verificationNote": { "type": "string", "maxLength": 400 },
+        "keyPoints": { "type": "array" },
+        "content": { "type": "string", "minLength": 1, "maxLength": 8000 },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 }
+      },
+      "required": [
+        "title",
+        "category",
+        "readTime",
+        "imageUrl",
+        "imageAlt",
+        "featured",
+        "snippet",
+        "needsVerification",
+        "keyPoints",
+        "content",
+        "order",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "MediaItem": {
+      "title": "MediaItem",
+      "description": "Gallery and slider images including Baitullah gallery, Hotel documentation, Transportasi documentation, and Hotel & Taxi slider.",
+      "type": "object",
+      "properties": {
+        "section": {
+          "type": "string",
+          "enum": ["galeri_baitullah", "hotel", "transportasi", "hotel_taxi_slider"]
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 500 },
+        "locationOrLabel": { "type": "string", "maxLength": 120 },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "alt": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "storagePath": { "type": "string", "maxLength": 400 },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 }
+      },
+      "required": ["section", "title", "imageUrl", "alt", "order", "updatedAt", "updatedBy"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin role mapping keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 150 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "addedBy": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 }
+      },
+      "required": ["uid", "email", "role", "createdAt", "addedBy"]
+    }
+  },
+  "firestore": {
+    "/site_config/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Public CMS copy, contact numbers, and website settings."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceItem" },
+      "description": "Umroh/Haji programs, services, and educational guide entries."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "Editorial articles shown in Featured Picks and Blog page."
+    },
+    "/media_items/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaItem" },
+      "description": "Gallery photos for Baitullah gallery, Hotels, and Transport vehicles."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Private admin RBAC authorization documents."
+    }
+  }
+}

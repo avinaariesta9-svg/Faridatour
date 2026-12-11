@@ -1,0 +1,391 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'avinaariesta9@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidStringArray(arr, maxItems) {
+      return arr is list && arr.size() <= maxItems && (arr.size() == 0 || arr[0] is string);
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'brandName',
+          'heroTitle',
+          'heroSubtitle',
+          'ownerName',
+          'whatsappNumber',
+          'whatsappDisplay',
+          'email',
+          'addressName',
+          'disclaimerText',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        data.keys().hasOnly([
+          'brandName',
+          'tagline',
+          'logoUrl',
+          'cityLabel',
+          'heroTitle',
+          'heroSubtitle',
+          'heroImageUrl',
+          'pillar1Title',
+          'pillar1Desc',
+          'pillar2Title',
+          'pillar2Desc',
+          'pillar3Title',
+          'pillar3Desc',
+          'ownerName',
+          'ownerRole',
+          'ownerCity',
+          'aboutHeading',
+          'aboutQuote',
+          'aboutProfileImageUrl',
+          'aboutCtaHeading',
+          'aboutCtaDesc',
+          'paketHeading',
+          'paketDesc',
+          'galeriHeading',
+          'galeriDesc',
+          'panduanTitle',
+          'panduanDesc',
+          'fasilitasTitle',
+          'fasilitasDesc',
+          'hotelTaxiTitle',
+          'hotelTaxiContactName',
+          'hotelTaxiWhatsappNumber',
+          'hotelTaxiWhatsappDisplay',
+          'hotelTaxiServices',
+          'hotelTaxiNote',
+          'partnerProfileImageUrl',
+          'lokasiHeading',
+          'lokasiDesc',
+          'kontakHeading',
+          'kontakDesc',
+          'whatsappNumber',
+          'whatsappDisplay',
+          'whatsappDefaultMessage',
+          'email',
+          'addressName',
+          'addressDetail',
+          'mapsShareUrl',
+          'serviceAreaText',
+          'disclaimerText',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        isValidString(data.brandName, 1, 120) &&
+        isValidOptionalString(data, 'tagline', 250) &&
+        isValidOptionalString(data, 'logoUrl', 1000) &&
+        isValidOptionalString(data, 'cityLabel', 80) &&
+        isValidString(data.heroTitle, 1, 240) &&
+        isValidString(data.heroSubtitle, 1, 600) &&
+        isValidOptionalString(data, 'heroImageUrl', 1000) &&
+        isValidOptionalString(data, 'pillar1Title', 100) &&
+        isValidOptionalString(data, 'pillar1Desc', 250) &&
+        isValidOptionalString(data, 'pillar2Title', 100) &&
+        isValidOptionalString(data, 'pillar2Desc', 250) &&
+        isValidOptionalString(data, 'pillar3Title', 100) &&
+        isValidOptionalString(data, 'pillar3Desc', 250) &&
+        isValidString(data.ownerName, 1, 100) &&
+        isValidOptionalString(data, 'ownerRole', 120) &&
+        isValidOptionalString(data, 'ownerCity', 120) &&
+        isValidOptionalString(data, 'aboutHeading', 200) &&
+        isValidOptionalString(data, 'aboutQuote', 700) &&
+        isValidOptionalString(data, 'aboutProfileImageUrl', 1000) &&
+        isValidOptionalString(data, 'aboutCtaHeading', 200) &&
+        isValidOptionalString(data, 'aboutCtaDesc', 400) &&
+        isValidOptionalString(data, 'paketHeading', 200) &&
+        isValidOptionalString(data, 'paketDesc', 500) &&
+        isValidOptionalString(data, 'galeriHeading', 200) &&
+        isValidOptionalString(data, 'galeriDesc', 500) &&
+        isValidOptionalString(data, 'panduanTitle', 200) &&
+        isValidOptionalString(data, 'panduanDesc', 400) &&
+        isValidOptionalString(data, 'fasilitasTitle', 200) &&
+        isValidOptionalString(data, 'fasilitasDesc', 400) &&
+        isValidOptionalString(data, 'hotelTaxiTitle', 150) &&
+        isValidOptionalString(data, 'hotelTaxiContactName', 100) &&
+        isValidOptionalString(data, 'hotelTaxiWhatsappNumber', 20) &&
+        (!('hotelTaxiWhatsappNumber' in data) || data.hotelTaxiWhatsappNumber == '' || data.hotelTaxiWhatsappNumber.matches('^[0-9]{8,20}$')) &&
+        isValidOptionalString(data, 'hotelTaxiWhatsappDisplay', 30) &&
+        isValidOptionalString(data, 'hotelTaxiServices', 600) &&
+        isValidOptionalString(data, 'hotelTaxiNote', 300) &&
+        isValidOptionalString(data, 'partnerProfileImageUrl', 1000) &&
+        isValidOptionalString(data, 'lokasiHeading', 200) &&
+        isValidOptionalString(data, 'lokasiDesc', 500) &&
+        isValidOptionalString(data, 'kontakHeading', 200) &&
+        isValidOptionalString(data, 'kontakDesc', 500) &&
+        isValidString(data.whatsappNumber, 8, 20) &&
+        data.whatsappNumber.matches('^[0-9]{8,20}$') &&
+        isValidString(data.whatsappDisplay, 6, 25) &&
+        isValidOptionalString(data, 'whatsappDefaultMessage', 300) &&
+        isValidString(data.email, 3, 150) &&
+        isValidString(data.addressName, 1, 200) &&
+        isValidOptionalString(data, 'addressDetail', 300) &&
+        isValidOptionalString(data, 'mapsShareUrl', 400) &&
+        isValidOptionalString(data, 'serviceAreaText', 250) &&
+        isValidString(data.disclaimerText, 1, 600) &&
+        data.updatedAt == request.time &&
+        isValidString(data.updatedBy, 1, 128) &&
+        data.updatedBy == request.auth.uid;
+    }
+
+    function isValidServiceItem(data) {
+      return data.keys().hasAll([
+          'kind',
+          'category',
+          'title',
+          'summary',
+          'points',
+          'order',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        data.keys().hasOnly([
+          'kind',
+          'category',
+          'title',
+          'summary',
+          'priceLabel',
+          'durationLabel',
+          'imageUrl',
+          'imageAlt',
+          'points',
+          'order',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        data.kind in ['program', 'layanan', 'panduan'] &&
+        isValidString(data.category, 1, 100) &&
+        isValidString(data.title, 1, 200) &&
+        isValidString(data.summary, 1, 600) &&
+        isValidOptionalString(data, 'priceLabel', 150) &&
+        isValidOptionalString(data, 'durationLabel', 150) &&
+        isValidOptionalString(data, 'imageUrl', 1000) &&
+        isValidOptionalString(data, 'imageAlt', 250) &&
+        isValidStringArray(data.points, 15) &&
+        data.order is number &&
+        data.updatedAt == request.time &&
+        isValidString(data.updatedBy, 1, 128) &&
+        data.updatedBy == request.auth.uid;
+    }
+
+    function isValidArticle(data) {
+      return data.keys().hasAll([
+          'title',
+          'category',
+          'readTime',
+          'imageUrl',
+          'imageAlt',
+          'featured',
+          'snippet',
+          'needsVerification',
+          'keyPoints',
+          'content',
+          'order',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        data.keys().hasOnly([
+          'title',
+          'category',
+          'readTime',
+          'imageUrl',
+          'imageAlt',
+          'featured',
+          'snippet',
+          'needsVerification',
+          'verificationNote',
+          'keyPoints',
+          'content',
+          'order',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        isValidString(data.title, 1, 220) &&
+        data.category in ['Tips Umroh', 'Informasi Haji', 'Persiapan Keberangkatan', 'Edukasi Keuangan'] &&
+        isValidString(data.readTime, 1, 40) &&
+        isValidString(data.imageUrl, 0, 1000) &&
+        isValidString(data.imageAlt, 0, 250) &&
+        data.featured is bool &&
+        isValidString(data.snippet, 1, 500) &&
+        data.needsVerification is bool &&
+        isValidOptionalString(data, 'verificationNote', 400) &&
+        isValidStringArray(data.keyPoints, 10) &&
+        isValidString(data.content, 1, 8000) &&
+        data.order is number &&
+        data.updatedAt == request.time &&
+        isValidString(data.updatedBy, 1, 128) &&
+        data.updatedBy == request.auth.uid;
+    }
+
+    function isValidMediaItem(data) {
+      return data.keys().hasAll([
+          'section',
+          'title',
+          'imageUrl',
+          'alt',
+          'order',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        data.keys().hasOnly([
+          'section',
+          'title',
+          'description',
+          'locationOrLabel',
+          'imageUrl',
+          'alt',
+          'storagePath',
+          'order',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        data.section in ['galeri_baitullah', 'hotel', 'transportasi', 'hotel_taxi_slider'] &&
+        isValidString(data.title, 1, 180) &&
+        isValidOptionalString(data, 'description', 500) &&
+        isValidOptionalString(data, 'locationOrLabel', 120) &&
+        isValidString(data.imageUrl, 1, 1000) &&
+        isValidString(data.alt, 1, 250) &&
+        isValidOptionalString(data, 'storagePath', 400) &&
+        data.order is number &&
+        data.updatedAt == request.time &&
+        isValidString(data.updatedBy, 1, 128) &&
+        data.updatedBy == request.auth.uid;
+    }
+
+    function isValidAdminUser(data, adminId) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt', 'addedBy']) &&
+        data.keys().hasOnly(['uid', 'email', 'role', 'createdAt', 'addedBy']) &&
+        isValidId(data.uid) &&
+        data.uid == adminId &&
+        isValidString(data.email, 3, 150) &&
+        data.role == 'admin' &&
+        data.createdAt == request.time &&
+        isValidString(data.addedBy, 1, 128) &&
+        data.addedBy == request.auth.uid;
+    }
+
+    // --- Public Website Configuration ---
+    match /site_config/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if false;
+      allow create: if isSignedIn() && isValidId(configId) && isValidSiteConfig(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(configId) && isValidSiteConfig(incoming()) && (
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandName', 'tagline', 'logoUrl', 'cityLabel', 'heroTitle', 'heroSubtitle', 'heroImageUrl',
+          'pillar1Title', 'pillar1Desc', 'pillar2Title', 'pillar2Desc', 'pillar3Title', 'pillar3Desc',
+          'ownerName', 'ownerRole', 'ownerCity', 'aboutHeading', 'aboutQuote', 'aboutProfileImageUrl',
+          'aboutCtaHeading', 'aboutCtaDesc', 'paketHeading', 'paketDesc', 'galeriHeading', 'galeriDesc',
+          'panduanTitle', 'panduanDesc', 'fasilitasTitle', 'fasilitasDesc',
+          'hotelTaxiTitle', 'hotelTaxiContactName', 'hotelTaxiWhatsappNumber', 'hotelTaxiWhatsappDisplay', 'hotelTaxiServices', 'hotelTaxiNote', 'partnerProfileImageUrl',
+          'lokasiHeading', 'lokasiDesc',
+          'kontakHeading', 'kontakDesc', 'whatsappNumber', 'whatsappDisplay', 'whatsappDefaultMessage',
+          'email', 'addressName', 'addressDetail', 'mapsShareUrl', 'serviceAreaText', 'disclaimerText',
+          'updatedAt', 'updatedBy'
+        ])
+      );
+      allow delete: if false;
+    }
+
+    // --- Umroh & Haji Services, Programs, and Guides ---
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create: if isSignedIn() && isValidId(serviceId) && isValidServiceItem(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(serviceId) && isValidServiceItem(incoming()) && (
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'kind', 'category', 'title', 'summary', 'priceLabel', 'durationLabel',
+          'imageUrl', 'imageAlt', 'points', 'order', 'updatedAt', 'updatedBy'
+        ])
+      );
+      allow delete: if isSignedIn() && isValidId(serviceId) && isAdmin();
+    }
+
+    // --- Editorial Articles ---
+    match /articles/{articleId} {
+      allow get: if isValidId(articleId);
+      allow list: if true;
+      allow create: if isSignedIn() && isValidId(articleId) && isValidArticle(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(articleId) && isValidArticle(incoming()) && (
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'readTime', 'imageUrl', 'imageAlt', 'featured',
+          'snippet', 'needsVerification', 'verificationNote', 'keyPoints', 'content',
+          'order', 'updatedAt', 'updatedBy'
+        ])
+      );
+      allow delete: if isSignedIn() && isValidId(articleId) && isAdmin();
+    }
+
+    // --- Gallery Media (Baitullah, Hotel, Transportasi) ---
+    match /media_items/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow list: if true;
+      allow create: if isSignedIn() && isValidId(mediaId) && isValidMediaItem(incoming()) && isAdmin();
+      allow update: if isSignedIn() && isValidId(mediaId) && isValidMediaItem(incoming()) && (
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'section', 'title', 'description', 'locationOrLabel', 'imageUrl', 'alt', 'storagePath',
+          'order', 'updatedAt', 'updatedBy'
+        ])
+      );
+      allow delete: if isSignedIn() && isValidId(mediaId) && isAdmin();
+    }
+
+    // --- Private Admin Role Registry ---
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isSignedIn() && isAdmin();
+      allow create: if isSignedIn() && isValidId(adminId) && isValidAdminUser(incoming(), adminId) && isBootstrappedAdmin();
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(adminId) && adminId != request.auth.uid && isBootstrappedAdmin();
+    }
+  }
+}
