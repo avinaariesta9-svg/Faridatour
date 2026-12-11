@@ -285,7 +285,7 @@ service cloud.firestore {
           'updatedAt',
           'updatedBy'
         ]) &&
-        data.section in ['galeri_baitullah', 'hotel', 'transportasi', 'hotel_taxi_slider'] &&
+        data.section in ['galeri_baitullah', 'hotel', 'transportasi', 'hotel_taxi_slider', 'hero_slider'] &&
         isValidString(data.title, 1, 180) &&
         isValidOptionalString(data, 'description', 500) &&
         isValidOptionalString(data, 'locationOrLabel', 120) &&

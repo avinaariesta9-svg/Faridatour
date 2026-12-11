@@ -49,9 +49,11 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     hotelMedia,
     transportasiMedia,
     hotelTaxiSliderMedia,
+    heroSliderMedia,
     hasFirestoreServices,
     hasFirestoreArticles,
     hasFirestoreBaitullahMedia,
+    hasFirestoreHeroSlider,
     authReady,
     currentUser,
     isAdmin,
@@ -88,7 +90,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   const [articleKeyPointsText, setArticleKeyPointsText] = useState('');
 
   // Media Editor state
-  const [mediaFilter, setMediaFilter] = useState<CmsMediaSection>('hotel_taxi_slider');
+  const [mediaFilter, setMediaFilter] = useState<CmsMediaSection>('hero_slider');
   const [editingMedia, setEditingMedia] = useState<CmsMediaItem | null>(null);
 
   // Security / Password state
@@ -302,7 +304,9 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
 
   const startNewMedia = (section: CmsMediaSection) => {
     const existingList =
-      section === 'hotel_taxi_slider'
+      section === 'hero_slider'
+        ? heroSliderMedia
+        : section === 'hotel_taxi_slider'
         ? hotelTaxiSliderMedia
         : section === 'galeri_baitullah'
         ? baitullahMedia
@@ -315,7 +319,9 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       title: '',
       description: '',
       locationOrLabel:
-        section === 'hotel_taxi_slider'
+        section === 'hero_slider'
+          ? 'Beranda Utama'
+          : section === 'hotel_taxi_slider'
           ? 'Hotel & Transportasi Tanah Suci'
           : section === 'hotel'
           ? 'Dokumentasi Hotel'
@@ -407,7 +413,9 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   };
 
   const activeMediaList =
-    mediaFilter === 'hotel_taxi_slider'
+    mediaFilter === 'hero_slider'
+      ? heroSliderMedia
+      : mediaFilter === 'hotel_taxi_slider'
       ? hotelTaxiSliderMedia
       : mediaFilter === 'galeri_baitullah'
       ? baitullahMedia
@@ -482,7 +490,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
               { id: 'kontak', label: 'WhatsApp & Kontak', icon: PhoneCall },
               { id: 'layanan', label: 'Layanan Umroh & Haji', icon: Compass },
               { id: 'artikel', label: 'Artikel & Blog', icon: BookOpen },
-              { id: 'galeri', label: 'Slider Hotel & Taxi · Galeri', icon: ImageIcon },
+              { id: 'galeri', label: 'Slider Beranda & Hotel · Galeri', icon: ImageIcon },
               { id: 'keamanan', label: 'Keamanan & Password', icon: KeyRound },
             ] as const
           ).map((tab) => {
@@ -1640,6 +1648,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
               <div className="flex flex-wrap gap-2">
                 {(
                   [
+                    { id: 'hero_slider', label: 'Slider Beranda (Halaman 1)' },
                     { id: 'hotel_taxi_slider', label: 'Slider Hotel & Taxi' },
                     { id: 'hotel', label: 'Dokumentasi Hotel' },
                     { id: 'transportasi', label: 'Transportasi Travel' },
@@ -1670,9 +1679,19 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                 className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#064E3B] text-white text-xs font-bold rounded-full hover:brightness-110"
               >
                 <Plus className="w-4 h-4" />
-                <span>{mediaFilter === 'hotel_taxi_slider' ? 'Tambah Foto Slider' : 'Tambah Foto Asli'}</span>
+                <span>
+                  {mediaFilter === 'hero_slider' || mediaFilter === 'hotel_taxi_slider'
+                    ? 'Tambah Foto Slider'
+                    : 'Tambah Foto Asli'}
+                </span>
               </button>
             </div>
+
+            {mediaFilter === 'hero_slider' && (
+              <div className="bg-[#063B2C]/5 border border-[#C8A96A]/45 rounded-2xl p-4 text-xs text-[#063B2C] leading-relaxed">
+                Foto pada tab <strong>Slider Beranda (Halaman 1)</strong> tampil tepat di bawah header/navbar (3 foto sekaligus dalam satu baris). {!hasFirestoreHeroSlider ? 'Saat ini menampilkan 3 gambar contoh awal — Anda bisa langsung menambah, mengganti, mengubah urutan, atau menghapus dan perubahan otomatis tersimpan permanen di Firebase.' : 'Seluruh perubahan tersimpan permanen di Firebase Storage & Firestore.'}
+              </div>
+            )}
 
             {mediaFilter === 'hotel_taxi_slider' && (
               <div className="bg-[#063B2C]/5 border border-[#C8A96A]/45 rounded-2xl p-4 text-xs text-[#063B2C] leading-relaxed">
@@ -1710,7 +1729,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
               <form onSubmit={handleSaveMedia} className="bg-white rounded-3xl p-6 sm:p-8 border border-[#C8A96A] shadow-md space-y-4">
                 <div className="flex items-center justify-between pb-3 border-b border-[#E5DEC9]">
                   <h3 className="font-serif-luxury text-xl font-bold text-[#063B2C]">
-                    Tambah / Ganti Foto ({editingMedia.section === 'hotel_taxi_slider' ? 'Slider Hotel & Taxi' : editingMedia.section})
+                    Tambah / Ganti Foto ({editingMedia.section === 'hero_slider' ? 'Slider Beranda' : editingMedia.section === 'hotel_taxi_slider' ? 'Slider Hotel & Taxi' : editingMedia.section})
                   </h3>
                   <button
                     type="button"

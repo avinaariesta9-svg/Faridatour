@@ -3,6 +3,9 @@ import nabawiImg from '../assets/images/masjid_nabawi_medina_1794477014619.jpg';
 import galeriThawafImg from '../assets/images/galeri_thawaf_kabah_1796942181672.jpg';
 import galeriPayungNabawiImg from '../assets/images/galeri_payung_nabawi_1796942181067.jpg';
 import paketHajiArafahImg from '../assets/images/paket_haji_arafah_1796942183074.jpg';
+import heroHotelMakkahImg from '../assets/images/hero_hotel_makkah.jpg';
+import heroHotelMadinahImg from '../assets/images/hero_hotel_madinah.jpg';
+import heroArmadaTaxiImg from '../assets/images/hero_armada_taxi.jpg';
 import { articlesData, ArticleItem } from './articles';
 
 export interface SiteConfigData {
@@ -77,7 +80,8 @@ export type CmsMediaSection =
   | 'galeri_baitullah'
   | 'hotel'
   | 'transportasi'
-  | 'hotel_taxi_slider';
+  | 'hotel_taxi_slider'
+  | 'hero_slider';
 
 export interface CmsMediaItem {
   id: string;
@@ -358,6 +362,42 @@ export const DEFAULT_BAITULLAH_MEDIA: CmsMediaItem[] = [
     imageUrl: paketHajiArafahImg,
     alt: 'Tenda-tenda putih jamaah haji di kawasan Padang Arafah',
     order: 5,
+  },
+];
+
+export const DEFAULT_HERO_SLIDER_MEDIA: CmsMediaItem[] = [
+  {
+    id: 'hero-hotel-makkah',
+    section: 'hero_slider',
+    locationOrLabel: 'Makkah Al-Mukarramah',
+    title: 'Hotel Mewah Makkah · View Masjidil Haram',
+    description:
+      "Akomodasi nyaman dekat pelataran Masjidil Haram dengan panorama Ka'bah yang menenangkan.",
+    imageUrl: heroHotelMakkahImg,
+    alt: 'Hotel mewah Makkah dengan pemandangan Masjidil Haram',
+    order: 1,
+  },
+  {
+    id: 'hero-hotel-madinah',
+    section: 'hero_slider',
+    locationOrLabel: 'Madinah Al-Munawwarah',
+    title: 'Hotel Madinah · Dekat Masjid Nabawi',
+    description:
+      'Pilihan hotel strategis selangkah menuju pelataran Masjid Nabawi dan Kubah Hijau.',
+    imageUrl: heroHotelMadinahImg,
+    alt: 'Hotel Madinah dekat Masjid Nabawi',
+    order: 2,
+  },
+  {
+    id: 'hero-armada-taxi',
+    section: 'hero_slider',
+    locationOrLabel: 'Transportasi Tanah Suci',
+    title: 'Armada Taxi Premium Jamaah Umroh',
+    description:
+      'Armada nyaman untuk antar-jemput bandara, rute Makkah–Madinah, serta ziarah Tanah Suci.',
+    imageUrl: heroArmadaTaxiImg,
+    alt: 'Armada taxi premium untuk jamaah umroh',
+    order: 3,
   },
 ];
 

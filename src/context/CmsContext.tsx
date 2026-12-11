@@ -43,6 +43,7 @@ import {
   DEFAULT_SITE_CONFIG,
   DEFAULT_SERVICES,
   DEFAULT_BAITULLAH_MEDIA,
+  DEFAULT_HERO_SLIDER_MEDIA,
   DEFAULT_ARTICLES,
 } from '../data/defaultCmsContent';
 import { ArticleItem } from '../data/articles';
@@ -74,9 +75,11 @@ interface CmsContextValue {
   hotelMedia: CmsMediaItem[];
   transportasiMedia: CmsMediaItem[];
   hotelTaxiSliderMedia: CmsMediaItem[];
+  heroSliderMedia: CmsMediaItem[];
   hasFirestoreServices: boolean;
   hasFirestoreArticles: boolean;
   hasFirestoreBaitullahMedia: boolean;
+  hasFirestoreHeroSlider: boolean;
   cmsLoading: boolean;
   authReady: boolean;
   currentUser: User | null;
@@ -466,28 +469,49 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const buildMediaPayload = (item: CmsMediaItem, uid: string, orderOverride?: number) => ({
+    section: item.section,
+    title: clampStr(item.title, 180) || 'Dokumentasi',
+    description: clampStr(item.description, 500),
+    locationOrLabel: clampStr(item.locationOrLabel, 120),
+    imageUrl: clampStr(item.imageUrl, 1000),
+    alt: clampStr(item.alt || item.title, 250) || 'Dokumentasi Farida Tour & Travel',
+    storagePath: clampStr(item.storagePath, 400),
+    order:
+      typeof orderOverride === 'number'
+        ? orderOverride
+        : Number.isFinite(item.order)
+        ? item.order
+        : 1,
+    updatedAt: serverTimestamp(),
+    updatedBy: uid,
+  });
+
   const saveMediaItem = async (item: CmsMediaItem) => {
     const uid = ensureVerifiedAdmin();
     const docId = sanitizeId(item.id || item.title, item.section);
-    const payload = {
-      section: item.section,
-      title: clampStr(item.title, 180) || 'Dokumentasi',
-      description: clampStr(item.description, 500),
-      locationOrLabel: clampStr(item.locationOrLabel, 120),
-      imageUrl: clampStr(item.imageUrl, 1000),
-      alt: clampStr(item.alt || item.title, 250) || 'Dokumentasi Farida Tour & Travel',
-      storagePath: clampStr(item.storagePath, 400),
-      order: Number.isFinite(item.order) ? item.order : 1,
-      updatedAt: serverTimestamp(),
-      updatedBy: uid,
-    };
+    const payload = buildMediaPayload(item, uid);
 
     if (!payload.imageUrl) {
       throw new Error('URL atau file gambar wajib diisi.');
     }
 
+    const hasHeroDocs = firestoreMedia.some((m) => m.section === 'hero_slider');
+
     try {
-      await setDoc(doc(db, 'media_items', docId), payload);
+      if (item.section === 'hero_slider' && !hasHeroDocs) {
+        const batch = writeBatch(db);
+        DEFAULT_HERO_SLIDER_MEDIA.forEach((defItem) => {
+          const defId = sanitizeId(defItem.id, 'hero_slider');
+          if (defId !== docId) {
+            batch.set(doc(db, 'media_items', defId), buildMediaPayload(defItem, uid));
+          }
+        });
+        batch.set(doc(db, 'media_items', docId), payload);
+        await batch.commit();
+      } else {
+        await setDoc(doc(db, 'media_items', docId), payload);
+      }
       await loadPublicCmsData();
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, `media_items/${docId}`);
@@ -503,18 +527,28 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const uid = ensureVerifiedAdmin();
     const firstId = sanitizeId(first.id, first.section);
     const secondId = sanitizeId(second.id, second.section);
+    const hasHeroDocs = firestoreMedia.some((m) => m.section === 'hero_slider');
 
     const batch = writeBatch(db);
-    batch.update(doc(db, 'media_items', firstId), {
-      order: firstOrder,
-      updatedAt: serverTimestamp(),
-      updatedBy: uid,
-    });
-    batch.update(doc(db, 'media_items', secondId), {
-      order: secondOrder,
-      updatedAt: serverTimestamp(),
-      updatedBy: uid,
-    });
+    if (first.section === 'hero_slider' && !hasHeroDocs) {
+      DEFAULT_HERO_SLIDER_MEDIA.forEach((defItem) => {
+        const defId = sanitizeId(defItem.id, 'hero_slider');
+        const targetOrder =
+          defId === firstId ? firstOrder : defId === secondId ? secondOrder : defItem.order;
+        batch.set(doc(db, 'media_items', defId), buildMediaPayload(defItem, uid, targetOrder));
+      });
+    } else {
+      batch.update(doc(db, 'media_items', firstId), {
+        order: firstOrder,
+        updatedAt: serverTimestamp(),
+        updatedBy: uid,
+      });
+      batch.update(doc(db, 'media_items', secondId), {
+        order: secondOrder,
+        updatedAt: serverTimestamp(),
+        updatedBy: uid,
+      });
+    }
 
     try {
       await batch.commit();
@@ -525,7 +559,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const deleteMediaItem = async (item: CmsMediaItem) => {
-    ensureVerifiedAdmin();
+    const uid = ensureVerifiedAdmin();
     const docId = sanitizeId(item.id, 'media');
     if (item.storagePath) {
       try {
@@ -534,8 +568,24 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         // Ignore missing storage objects so Firestore metadata can still be deleted
       }
     }
+    const hasHeroDocs = firestoreMedia.some((m) => m.section === 'hero_slider');
+
     try {
-      await deleteDoc(doc(db, 'media_items', docId));
+      if (item.section === 'hero_slider' && !hasHeroDocs) {
+        const remaining = DEFAULT_HERO_SLIDER_MEDIA.filter(
+          (defItem) => sanitizeId(defItem.id, 'hero_slider') !== docId
+        );
+        if (remaining.length > 0) {
+          const batch = writeBatch(db);
+          remaining.forEach((defItem, i) => {
+            const defId = sanitizeId(defItem.id, 'hero_slider');
+            batch.set(doc(db, 'media_items', defId), buildMediaPayload(defItem, uid, i + 1));
+          });
+          await batch.commit();
+        }
+      } else {
+        await deleteDoc(doc(db, 'media_items', docId));
+      }
       await loadPublicCmsData();
     } catch (error) {
       handleFirestoreError(error, OperationType.DELETE, `media_items/${docId}`);
@@ -673,6 +723,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const hotelTaxiSliderMedia = firestoreMedia.filter(
     (m) => m.section === 'hotel_taxi_slider'
   );
+  const firestoreHeroSlider = firestoreMedia.filter((m) => m.section === 'hero_slider');
 
   const value: CmsContextValue = {
     siteConfig,
@@ -683,9 +734,12 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     hotelMedia,
     transportasiMedia,
     hotelTaxiSliderMedia,
+    heroSliderMedia:
+      firestoreHeroSlider.length > 0 ? firestoreHeroSlider : DEFAULT_HERO_SLIDER_MEDIA,
     hasFirestoreServices: Boolean(firestoreServices && firestoreServices.length > 0),
     hasFirestoreArticles: Boolean(firestoreArticles && firestoreArticles.length > 0),
     hasFirestoreBaitullahMedia: firestoreBaitullah.length > 0,
+    hasFirestoreHeroSlider: firestoreHeroSlider.length > 0,
     cmsLoading,
     authReady,
     currentUser,

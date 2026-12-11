@@ -14,7 +14,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
   )}`;
 
   return (
-    <div className="relative min-h-[88vh] sm:min-h-[92vh] flex items-center pt-24 sm:pt-28 pb-16 sm:pb-20 overflow-hidden bg-[#04281E]">
+    <div className="relative min-h-[76vh] sm:min-h-[82vh] flex items-center pt-10 sm:pt-14 pb-16 sm:pb-20 overflow-hidden bg-[#04281E]">
       {/* Background Image: Holy Ka'bah at Masjidil Haram */}
       <div className="absolute inset-0 z-0">
         <img

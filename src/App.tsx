@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { SectionId } from './types';
 import { Navbar } from './components/Navbar';
+import { HeroSliderBanner } from './components/HeroSliderBanner';
 import { HeroSection } from './components/sections/HeroSection';
 import { AboutSection } from './components/sections/AboutSection';
 import { PartnerProfileSection } from './components/sections/PartnerProfileSection';
@@ -241,8 +242,9 @@ function AppContent() {
       ) : (
         /* One Page Content: Exact 3 Vertical Sections */
         <main className="flex-grow">
-          {/* 1. BERANDA: Foto utama, keunggulan, profil singkat & profil mitra agen travel */}
+          {/* 1. BERANDA: Hero slider tepat di bawah navbar, foto utama, keunggulan, profil singkat & profil mitra agen */}
           <section id="beranda">
+            <HeroSliderBanner />
             <HeroSection onNavigate={scrollToSection} />
             <AboutSection onNavigate={scrollToSection} />
             <PartnerProfileSection />

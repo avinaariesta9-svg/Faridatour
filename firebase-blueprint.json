@@ -137,7 +137,7 @@
       "properties": {
         "section": {
           "type": "string",
-          "enum": ["galeri_baitullah", "hotel", "transportasi", "hotel_taxi_slider"]
+          "enum": ["galeri_baitullah", "hotel", "transportasi", "hotel_taxi_slider", "hero_slider"]
         },
         "title": { "type": "string", "minLength": 1, "maxLength": 180 },
         "description": { "type": "string", "maxLength": 500 },
