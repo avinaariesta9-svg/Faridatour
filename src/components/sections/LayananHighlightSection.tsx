@@ -6,15 +6,23 @@ import busUmrohImg from '../../assets/images/bus_umroh_executive.jpg';
 import { useCms } from '../../context/CmsContext';
 
 interface LayananHighlightSectionProps {
-  onSelectCategory?: () => void;
+  onSelectTarget?: (targetId: 'galeri-hotel' | 'galeri-taxi') => void;
 }
 
 export const LayananHighlightSection: React.FC<LayananHighlightSectionProps> = ({
-  onSelectCategory,
+  onSelectTarget,
 }) => {
   const { hotelMedia, transportasiMedia } = useCms();
 
-  const serviceCards = [
+  const serviceCards: Array<{
+    id: string;
+    label: string;
+    title: string;
+    desc: string;
+    imageUrl: string;
+    alt: string;
+    targetId: 'galeri-hotel' | 'galeri-taxi';
+  }> = [
     {
       id: 'layanan-hotel-makkah',
       label: 'Akomodasi',
@@ -22,6 +30,7 @@ export const LayananHighlightSection: React.FC<LayananHighlightSectionProps> = (
       desc: 'Pilihan hotel nyaman dekat pelataran Masjidil Haram.',
       imageUrl: hotelMedia[0]?.imageUrl || heroHotelMakkahImg,
       alt: 'Hotel Makkah dekat Masjidil Haram',
+      targetId: 'galeri-hotel',
     },
     {
       id: 'layanan-hotel-madinah',
@@ -30,6 +39,7 @@ export const LayananHighlightSection: React.FC<LayananHighlightSectionProps> = (
       desc: 'Penginapan strategis di sekitar Masjid Nabawi.',
       imageUrl: hotelMedia[1]?.imageUrl || heroHotelMadinahImg,
       alt: 'Hotel Madinah dekat Masjid Nabawi',
+      targetId: 'galeri-hotel',
     },
     {
       id: 'layanan-taxi-makkah',
@@ -38,6 +48,7 @@ export const LayananHighlightSection: React.FC<LayananHighlightSectionProps> = (
       desc: 'Armada antar-jemput bandara, hotel, dan ziarah Makkah.',
       imageUrl: transportasiMedia[0]?.imageUrl || heroArmadaTaxiImg,
       alt: 'Armada Taxi Makkah untuk jamaah',
+      targetId: 'galeri-taxi',
     },
     {
       id: 'layanan-taxi-madinah',
@@ -46,17 +57,20 @@ export const LayananHighlightSection: React.FC<LayananHighlightSectionProps> = (
       desc: 'Perjalanan nyaman antarkota Makkah – Madinah & ziarah.',
       imageUrl: transportasiMedia[1]?.imageUrl || busUmrohImg,
       alt: 'Armada Taxi Madinah untuk jamaah',
+      targetId: 'galeri-taxi',
     },
   ];
 
-  const handleCardClick = () => {
-    const el = document.getElementById('galeri');
-    if (el) {
-      const y = el.getBoundingClientRect().top + window.pageYOffset - 76;
-      window.scrollTo({ top: y, behavior: 'smooth' });
+  const handleCardClick = (targetId: 'galeri-hotel' | 'galeri-taxi') => {
+    if (onSelectTarget) {
+      onSelectTarget(targetId);
       return;
     }
-    onSelectCategory?.();
+    const el = document.getElementById(targetId);
+    if (el) {
+      const y = el.getBoundingClientRect().top + window.pageYOffset - 84;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    }
   };
 
   return (
@@ -80,7 +94,7 @@ export const LayananHighlightSection: React.FC<LayananHighlightSectionProps> = (
             <button
               key={item.id}
               type="button"
-              onClick={handleCardClick}
+              onClick={() => handleCardClick(item.targetId)}
               className="group flex flex-col items-center text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A96A] rounded-2xl p-2"
             >
               <div className="w-36 h-36 sm:w-44 sm:h-44 lg:w-48 lg:h-48 rounded-full p-1.5 bg-[#F7F7F5] border border-[#C8A96A]/65 group-hover:border-[#0D0D0D] shadow-xs group-hover:shadow-md transition-all duration-500 mb-5">

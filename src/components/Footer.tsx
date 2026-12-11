@@ -119,37 +119,37 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <li>
                 <button
                   type="button"
-                  onClick={() => onNavigate('layanan')}
+                  onClick={() => onNavigate('profil')}
                   className="hover:text-[#DFC793] transition-colors text-left"
                 >
-                  Layanan Hotel &amp; Taxi
+                  Profil &amp; Layanan
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => scrollToElement('banner', 'layanan')}
+                  onClick={() => onNavigate('galeri-hotel')}
                   className="hover:text-[#DFC793] transition-colors text-left"
                 >
-                  Booking 24 Jam
+                  Galeri Hotel
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => onNavigate('galeri')}
+                  onClick={() => onNavigate('galeri-taxi')}
                   className="hover:text-[#DFC793] transition-colors text-left"
                 >
-                  Galeri Foto
+                  Armada Taxi
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => scrollToElement('layanan-unggulan', 'layanan')}
+                  onClick={() => onNavigate('booking-kontak')}
                   className="hover:text-[#DFC793] transition-colors text-left"
                 >
-                  Layanan Unggulan
+                  Booking &amp; WhatsApp
                 </button>
               </li>
             </ul>

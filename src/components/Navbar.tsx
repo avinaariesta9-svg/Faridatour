@@ -39,9 +39,11 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const navLinks: { id: SectionId; label: string }[] = [
     { id: 'beranda', label: 'Beranda' },
+    { id: 'profil', label: 'Profil' },
     { id: 'layanan', label: 'Layanan' },
-    { id: 'galeri', label: 'Galeri' },
-    { id: 'kontak', label: 'Kontak' },
+    { id: 'galeri-hotel', label: 'Hotel' },
+    { id: 'galeri-taxi', label: 'Taxi' },
+    { id: 'booking-kontak', label: 'Booking' },
   ];
 
   const handleLinkClick = (id: SectionId) => {

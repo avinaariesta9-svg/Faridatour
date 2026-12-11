@@ -14,7 +14,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate }) => {
   )}`;
 
   return (
-    <div id="profil-singkat" className="py-20 sm:py-24 bg-white border-b border-[#E5E5E5]">
+    <section id="profil" className="scroll-mt-20 py-20 sm:py-24 bg-white border-b border-[#E5E5E5]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           {/* Left Column: Clean Circular Editorial Portrait Frame */}
@@ -133,7 +133,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate }) => {
               </a>
               <button
                 type="button"
-                onClick={() => onNavigate('kontak')}
+                onClick={() => onNavigate('booking-kontak')}
                 className="text-xs text-[#0D0D0D] hover:text-[#9E7F43] font-semibold transition-colors"
               >
                 Temu di {siteConfig.cityLabel} &rarr;
@@ -142,6 +142,6 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ onNavigate }) => {
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };

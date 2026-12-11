@@ -231,15 +231,17 @@ export const BookingHotelTaxiCard: React.FC = () => {
         </div>
 
         <div className="mt-9 pt-8 border-t border-[#C8A96A]/35 space-y-9">
-          <MediaCategorySlider
-            title="HOTEL MAKKAH & MADINAH"
-            icon={<Building2 className="w-4 h-4" />}
-            items={hotelSlides}
-            emptyText="Dokumentasi hotel sedang diperbarui."
-            onSelectSlide={(index) => setLightboxState({ items: hotelSlides, index })}
-          />
+          <div id="galeri-hotel" className="scroll-mt-24">
+            <MediaCategorySlider
+              title="HOTEL MAKKAH & MADINAH"
+              icon={<Building2 className="w-4 h-4" />}
+              items={hotelSlides}
+              emptyText="Dokumentasi hotel sedang diperbarui."
+              onSelectSlide={(index) => setLightboxState({ items: hotelSlides, index })}
+            />
+          </div>
 
-          <div className="pt-6 border-t border-[#C8A96A]/20">
+          <div id="galeri-taxi" className="scroll-mt-24 pt-6 border-t border-[#C8A96A]/20">
             <MediaCategorySlider
               title="TAXI & TRANSPORTASI"
               icon={<Car className="w-4 h-4" />}
@@ -250,7 +252,7 @@ export const BookingHotelTaxiCard: React.FC = () => {
           </div>
 
           {/* Dedicated H ASHRAF B Profile Card Below Taxi Slider */}
-          <div className="pt-6 border-t border-[#C8A96A]/30">
+          <div id="booking-kontak" className="scroll-mt-24 pt-6 border-t border-[#C8A96A]/30">
             <div className="bg-gradient-to-br from-[#0D0D0D] via-[#151515] to-[#0A0A0A] rounded-3xl p-5 sm:p-8 border border-[#C8A96A]/65 shadow-lg">
               <div className="flex flex-col sm:flex-row items-center sm:items-stretch gap-6 sm:gap-8">
                 {/* Rectangular Rounded Photo Box */}
