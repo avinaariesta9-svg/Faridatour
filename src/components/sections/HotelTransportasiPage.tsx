@@ -180,7 +180,7 @@ export const HotelTransportasiPage: React.FC<HotelTransportasiPageProps> = ({
                   Foto Asli Hotel Dari Klien
                 </h2>
                 <p className="text-xs sm:text-sm text-[#44564F] leading-relaxed font-light max-w-md">
-                  Foto asli akomodasi hotel belum diunggah admin. Demi menjaga keaslian informasi,
+                  Dokumentasi akomodasi hotel sedang dalam pembaruan. Demi menjaga keaslian informasi,
                   halaman ini tidak menggunakan foto stok maupun mengarang nama dan fasilitas hotel.
                 </p>
               </div>
@@ -198,7 +198,7 @@ export const HotelTransportasiPage: React.FC<HotelTransportasiPageProps> = ({
                   Foto Asli Mobil Travel Dari Klien
                 </h2>
                 <p className="text-xs sm:text-sm text-[#44564F] leading-relaxed font-light max-w-md">
-                  Foto asli kendaraan travel belum diunggah admin. Halaman ini tidak menampilkan foto
+                  Dokumentasi kendaraan travel sedang dalam pembaruan. Halaman ini tidak menampilkan foto
                   stok atau mengarang tipe serta spesifikasi kendaraan.
                 </p>
               </div>

@@ -39,12 +39,12 @@ export const PartnerProfileSection: React.FC = () => {
   ];
 
   return (
-    <div id="mitra-agen" className="py-20 sm:py-24 bg-white text-[#141414] border-b border-[#C8A96A]/35">
+    <div id="mitra-agen" className="py-20 sm:py-24 bg-[#F7F7F5] text-[#111111] border-b border-[#E5E5E5]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-14">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0D0D0D] border border-[#C8A96A]/60 text-[#DFC793] text-[11px] font-semibold uppercase tracking-[0.2em] mb-4">
-            <Handshake className="w-3.5 h-3.5 text-[#DFC793]" />
+          <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#9E7F43] mb-2.5">
+            <Handshake className="w-4 h-4 text-[#9E7F43]" />
             <span>Mitra Agen Travel Resmi</span>
           </div>
           <h2 className="font-serif-luxury text-3xl sm:text-4xl lg:text-5xl font-bold text-[#0D0D0D] leading-tight">
@@ -56,7 +56,7 @@ export const PartnerProfileSection: React.FC = () => {
         </div>
 
         {/* Black, White & Soft Gold High-Class Card */}
-        <div className="bg-[#FAF8F3] rounded-3xl border border-[#C8A96A]/55 shadow-md overflow-hidden">
+        <div className="bg-white rounded-3xl border border-[#C8A96A]/55 shadow-sm overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12">
             {/* Left Column: Black & Gold Partner Identity Card */}
             <div className="lg:col-span-5 bg-gradient-to-b from-[#141414] to-[#0A0A0A] text-white p-8 sm:p-10 flex flex-col items-center justify-center text-center relative border-b lg:border-b-0 lg:border-r border-[#C8A96A]/45">
@@ -79,7 +79,7 @@ export const PartnerProfileSection: React.FC = () => {
                       H ASHRAF B
                     </span>
                     <span className="text-[11px] text-[#C8A96A] max-w-[175px] leading-tight">
-                      Foto profil asli mitra dapat diunggah melalui Dashboard CMS Admin
+                      Mitra Resmi Layanan Akomodasi &amp; Transportasi Tanah Suci
                     </span>
                   </div>
                 )}

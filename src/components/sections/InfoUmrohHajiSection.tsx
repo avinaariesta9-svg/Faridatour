@@ -1,19 +1,11 @@
 import React from 'react';
-import {
-  Wallet,
-  ShieldCheck,
-  PiggyBank,
-  MessageCircle,
-  CheckCircle2,
-  Compass,
-  BookOpen,
-  Building2,
-  Calendar,
-  ArrowRight,
-} from 'lucide-react';
+import { MessageCircle, BookOpen, Building2, ArrowRight } from 'lucide-react';
 import kabahImg from '../../assets/images/kabah_makkah_mecca_1794477014232.jpg';
+import heroHotelMakkahImg from '../../assets/images/hero_hotel_makkah.jpg';
+import heroArmadaTaxiImg from '../../assets/images/hero_armada_taxi.jpg';
 import { useCms } from '../../context/CmsContext';
 import { BookingHotelTaxiCard } from '../BookingHotelTaxiCard';
+import { CmsServiceItem } from '../../data/defaultCmsContent';
 
 interface InfoUmrohHajiSectionProps {
   onSelectTopic?: (topic: string) => void;
@@ -28,234 +20,137 @@ export const InfoUmrohHajiSection: React.FC<InfoUmrohHajiSectionProps> = ({
 }) => {
   const { siteConfig, services } = useCms();
 
-  const waUrlDefault = `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(
-    siteConfig.whatsappDefaultMessage
-  )}`;
+  const featuredServices: CmsServiceItem[] = services.filter(
+    (s) => s.kind === 'program' || s.kind === 'layanan'
+  );
 
-  const paketCards = services.filter((s) => s.kind === 'program');
-  const layananCards = services.filter((s) => s.kind === 'layanan');
+  const getFallbackImage = (srv: CmsServiceItem) => {
+    if (srv.imageUrl) return srv.imageUrl;
+    const lower = srv.title.toLowerCase();
+    if (lower.includes('hotel')) return heroHotelMakkahImg;
+    if (lower.includes('taxi') || lower.includes('transport')) return heroArmadaTaxiImg;
+    return kabahImg;
+  };
 
-  const getLayananIcon = (idx: number) => {
-    if (idx % 3 === 0) return Wallet;
-    if (idx % 3 === 1) return ShieldCheck;
-    return PiggyBank;
+  const getWhatsAppHref = (srv: CmsServiceItem) => {
+    const lower = srv.title.toLowerCase();
+    const isTanahSuciPartner =
+      lower.includes('hotel') || lower.includes('taxi') || lower.includes('transport');
+
+    if (isTanahSuciPartner) {
+      const partnerWa =
+        (siteConfig.hotelTaxiWhatsappNumber || '966567744379').replace(/\D/g, '') ||
+        '966567744379';
+      const msg = `Assalamu'alaikum ${siteConfig.hotelTaxiContactName}, saya ingin bertanya dan memesan layanan ${srv.title} melalui ${siteConfig.brandName}.`;
+      return `https://wa.me/${partnerWa}?text=${encodeURIComponent(msg)}`;
+    }
+
+    const ownerWa =
+      (siteConfig.whatsappNumber || '6285861275083').replace(/\D/g, '') || '6285861275083';
+    const msg = `Assalamu'alaikum ${siteConfig.ownerName}, saya ingin bertanya mengenai informasi ${srv.title} di ${siteConfig.brandName}.`;
+    return `https://wa.me/${ownerWa}?text=${encodeURIComponent(msg)}`;
   };
 
   return (
-    <div className="py-24 sm:py-28 bg-white border-b border-[#C8A96A]/30">
+    <div id="layanan-unggulan" className="py-20 sm:py-28 bg-white border-b border-[#E5E5E5]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#065F46] mb-3 font-sans">
-            <Compass className="w-4 h-4 text-[#C8A96A]" />
-            <span>Paket Umroh &amp; Haji · Layanan &amp; Panduan Edukatif</span>
+        {/* 5. LAYANAN UNGGULAN (Foto Kiri, Nama & Deskripsi Tengah, Tombol WhatsApp Kanan) */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 sm:mb-12">
+          <div className="max-w-2xl">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#9E7F43] block mb-2">
+              Layanan Unggulan
+            </span>
+            <h2 className="font-serif-luxury text-3xl sm:text-5xl text-[#0D0D0D] font-bold leading-tight text-balance">
+              {siteConfig.paketHeading}
+            </h2>
+            <p className="text-xs sm:text-sm text-[#555555] leading-relaxed font-light mt-3">
+              {siteConfig.paketDesc}
+            </p>
           </div>
-          <h2 className="font-serif-luxury text-3xl sm:text-5xl text-[#063B2C] font-bold mb-5 leading-tight">
-            {siteConfig.paketHeading}
-          </h2>
-          <p className="text-sm sm:text-base text-[#44564F] leading-relaxed font-light">
-            {siteConfig.paketDesc}
-          </p>
+          <span className="text-xs text-[#666666] shrink-0">
+            Konsultasi Resmi &amp; Transparan via WhatsApp
+          </span>
         </div>
 
-        {/* 1. KARTU PAKET UMROH & HAJI DENGAN FOTO, HARGA, DURASI & TOMBOL DAFTAR */}
-        <div className="mb-24">
-          <div className="flex items-center justify-between mb-10">
-            <div>
-              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9E7F43] block font-sans mb-1">
-                Pilihan Informasi Program
-              </span>
-              <h3 className="font-serif-luxury text-2xl sm:text-4xl font-bold text-[#063B2C]">
-                Program Umroh &amp; Haji
-              </h3>
-            </div>
-            <span className="text-xs text-[#5C6F67] hidden sm:block">
-              Rincian Resmi Travel Berizin Kementerian Agama
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {paketCards.map((paket) => (
+        {/* Clean Horizontal Service Rows */}
+        <div className="divide-y divide-[#E5E5E5] border-y border-[#E5E5E5] mb-16">
+          {featuredServices.map((srv) => {
+            const waLink = getWhatsAppHref(srv);
+            return (
               <div
-                key={paket.id}
-                className="bg-[#FAF8F3] rounded-3xl overflow-hidden border border-[#C8A96A]/40 shadow-2xs hover:shadow-lg transition-all flex flex-col justify-between group"
+                key={srv.id}
+                className="py-6 sm:py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-7 group"
               >
-                <div>
-                  {/* Package Image */}
-                  <div className="aspect-[4/3] w-full overflow-hidden relative bg-[#063B2C]">
+                {/* Left: Small Photo + Title & Description */}
+                <div className="flex items-start sm:items-center gap-4 sm:gap-6 flex-1 min-w-0">
+                  <div className="w-20 h-20 sm:w-28 sm:h-24 rounded-2xl overflow-hidden bg-[#111111] border border-[#E5E5E5] shrink-0">
                     <img
-                      src={paket.imageUrl || kabahImg}
-                      alt={paket.imageAlt || paket.title}
+                      src={getFallbackImage(srv)}
+                      alt={srv.imageAlt || srv.title}
                       className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
                       referrerPolicy="no-referrer"
                       loading="lazy"
                       decoding="async"
-                      width="1200"
-                      height="900"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#04281E]/70 via-transparent to-transparent" />
-                    <span className="absolute bottom-3.5 left-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#DFC793]">
-                      {paket.category}
-                    </span>
                   </div>
 
-                  {/* Card Body */}
-                  <div className="p-7">
-                    <h4 className="font-serif-luxury text-2xl font-bold text-[#063B2C] mb-2.5 leading-snug">
-                      {paket.title}
-                    </h4>
-
-                    <p className="text-xs sm:text-sm text-[#44564F] leading-relaxed mb-5 font-light">
-                      {paket.summary}
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9E7F43] block">
+                      {srv.category}
+                    </span>
+                    <h3 className="font-serif-luxury text-xl sm:text-2xl font-bold text-[#0D0D0D] leading-snug">
+                      {srv.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#555555] leading-relaxed font-light line-clamp-2 max-w-2xl">
+                      {srv.summary}
                     </p>
-
-                    {/* Structured Cost & Duration Details */}
-                    {(paket.priceLabel || paket.durationLabel) && (
-                      <div className="bg-white rounded-2xl p-4 border border-[#E5DEC9] space-y-2.5 mb-5 text-xs">
-                        {paket.priceLabel && (
-                          <div className="flex items-start justify-between gap-3 pb-2.5 border-b border-[#EFE9D8]">
-                            <span className="text-[#5C6F67] flex items-center gap-1.5 shrink-0">
-                              <Wallet className="w-3.5 h-3.5 text-[#9E7F43]" />
-                              <span>Estimasi Biaya</span>
-                            </span>
-                            <span className="font-semibold text-[#063B2C] text-right tabular-nums">
-                              {paket.priceLabel}
-                            </span>
-                          </div>
-                        )}
-                        {paket.durationLabel && (
-                          <div className="flex items-start justify-between gap-3">
-                            <span className="text-[#5C6F67] flex items-center gap-1.5 shrink-0">
-                              <Calendar className="w-3.5 h-3.5 text-[#065F46]" />
-                              <span>Durasi Program</span>
-                            </span>
-                            <span className="font-semibold text-[#063B2C] text-right tabular-nums">
-                              {paket.durationLabel}
-                            </span>
-                          </div>
-                        )}
+                    {(srv.durationLabel || srv.priceLabel) && (
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-[11px] text-[#666666]">
+                        {srv.priceLabel && <span>{srv.priceLabel}</span>}
+                        {srv.durationLabel && <span>· {srv.durationLabel}</span>}
                       </div>
                     )}
-
-                    <div className="space-y-2 text-xs text-[#44564F]">
-                      {paket.points.map((item, idx) => (
-                        <div key={idx} className="flex items-start gap-2">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#065F46] shrink-0 mt-0.5" />
-                          <span>{item}</span>
-                        </div>
-                      ))}
-                    </div>
                   </div>
                 </div>
 
-                {/* Actions */}
-                <div className="px-7 pb-7 pt-2 space-y-2.5">
-                  <button
-                    type="button"
-                    onClick={() => onSelectTopic?.(paket.title)}
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-gradient-to-r from-[#065F46] to-[#059669] hover:brightness-110 text-white border border-[#C8A96A]/45 font-bold text-xs uppercase tracking-wider rounded-full transition-all shadow-xs"
-                  >
-                    <span>Daftar Konsultasi</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#DFC793]" />
-                  </button>
+                {/* Right: WhatsApp CTA + Subtle Consultation Form Trigger */}
+                <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-3 shrink-0 pt-2 sm:pt-0">
                   <a
-                    href={`https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(
-                      `Assalamu'alaikum ${siteConfig.ownerName}, saya ingin bertanya mengenai rincian biaya & jadwal ${paket.title}.`
-                    )}`}
+                    href={waLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-1.5 py-2 text-[11px] font-semibold text-[#064E3B] hover:text-[#9E7F43] transition-colors"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#0D0D0D] hover:bg-[#222222] text-white border border-[#C8A96A] font-bold text-xs uppercase tracking-widest rounded-full transition-all shadow-2xs whitespace-nowrap"
                   >
-                    <MessageCircle className="w-3.5 h-3.5" />
-                    <span>Tanya Rincian via WhatsApp</span>
+                    <MessageCircle className="w-4 h-4 text-[#DFC793]" />
+                    <span>WhatsApp</span>
                   </a>
+                  {onSelectTopic && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectTopic(srv.title)}
+                      className="text-[11px] font-semibold text-[#555555] hover:text-[#9E7F43] transition-colors whitespace-nowrap"
+                    >
+                      Tanya Detail &rarr;
+                    </button>
+                  )}
                 </div>
               </div>
-            ))}
-          </div>
+            );
+          })}
         </div>
 
-        {/* 2. KARTU LAYANAN KONSULTASI */}
-        <div className="mb-24">
-          <div className="flex items-center justify-between mb-10">
+        {/* Preserved Access to Panduan Edukasi & Dokumentasi Hotel/Transportasi */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 mb-16">
+          <div className="bg-[#F7F7F5] rounded-2xl p-8 sm:p-10 border border-[#E5E5E5] text-center flex flex-col justify-between items-center">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9E7F43] block font-sans mb-1">
-                Fasilitas Konsultasi
-              </span>
-              <h3 className="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#063B2C]">
-                Layanan Informasi Utama
-              </h3>
-            </div>
-            <span className="text-xs text-[#5C6F67] hidden sm:block">
-              Konsultasi Santai Bersama {siteConfig.ownerName}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {layananCards.map((card, idx) => {
-              const IconComp = getLayananIcon(idx);
-              return (
-                <div
-                  key={card.id}
-                  className="bg-[#FAF8F3] rounded-3xl p-8 border border-[#C8A96A]/35 shadow-2xs hover:shadow-md hover:border-[#065F46]/45 transition-all flex flex-col justify-between group"
-                >
-                  <div>
-                    <div className="w-12 h-12 rounded-2xl bg-[#064E3B] border border-[#C8A96A]/45 text-[#DFC793] flex items-center justify-center mb-6 group-hover:scale-105 transition-transform shadow-2xs">
-                      <IconComp className="w-6 h-6" />
-                    </div>
-
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9E7F43] block mb-1.5">
-                      {card.category}
-                    </span>
-
-                    <h4 className="font-serif-luxury text-2xl font-bold text-[#063B2C] mb-3 leading-snug">
-                      {card.title}
-                    </h4>
-
-                    <p className="text-xs sm:text-sm text-[#44564F] leading-relaxed mb-6 font-light">
-                      {card.summary}
-                    </p>
-
-                    <div className="space-y-2.5 pt-5 border-t border-[#C8A96A]/25 text-xs text-[#44564F]">
-                      {card.points.map((pt, i) => (
-                        <div key={i} className="flex items-start gap-2.5">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#065F46] shrink-0 mt-0.5" />
-                          <span>{pt}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="mt-8 pt-5 border-t border-[#E5DEC9]">
-                    <a
-                      href={waUrlDefault}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-gradient-to-r from-[#065F46] to-[#059669] hover:brightness-110 text-white border border-[#C8A96A]/40 font-bold text-xs uppercase tracking-wider rounded-full transition-all text-center shadow-2xs"
-                    >
-                      <MessageCircle className="w-4 h-4 text-[#DFC793]" />
-                      <span>TANYA GRATIS VIA WHATSAPP</span>
-                    </a>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* 3. RINGKASAN MENUJU HALAMAN PANDUAN & HALAMAN HOTEL & TRANSPORTASI */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
-          <div className="bg-[#FAF8F3] rounded-3xl p-8 sm:p-10 border border-[#C8A96A]/45 shadow-2xs text-center flex flex-col justify-between items-center">
-            <div>
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#9E7F43] mb-2 font-sans">
-                <BookOpen className="w-4 h-4 text-[#065F46]" />
+              <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9E7F43] mb-2">
+                <BookOpen className="w-4 h-4 text-[#9E7F43]" />
                 <span>Bekal Calon Jamaah</span>
               </div>
-              <h3 className="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#063B2C] mb-3">
+              <h3 className="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#0D0D0D] mb-3">
                 {siteConfig.panduanTitle}
               </h3>
-              <p className="text-xs sm:text-sm text-[#44564F] max-w-md mx-auto mb-7 leading-relaxed font-light">
+              <p className="text-xs sm:text-sm text-[#555555] max-w-md mx-auto mb-7 leading-relaxed font-light">
                 {siteConfig.panduanDesc}
               </p>
             </div>
@@ -265,23 +160,23 @@ export const InfoUmrohHajiSection: React.FC<InfoUmrohHajiSectionProps> = ({
                 e.preventDefault();
                 onOpenPanduan?.();
               }}
-              className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-gradient-to-r from-[#065F46] to-[#059669] hover:brightness-110 text-white border border-[#C8A96A]/45 text-xs font-bold uppercase tracking-wider rounded-full transition-all shadow-sm"
+              className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-[#0D0D0D] hover:bg-[#222222] text-white border border-[#C8A96A] text-xs font-bold uppercase tracking-wider rounded-full transition-all shadow-2xs"
             >
               <span>Baca Panduan Selengkapnya</span>
               <ArrowRight className="w-4 h-4 text-[#DFC793]" />
             </a>
           </div>
 
-          <div className="bg-[#FAF8F3] rounded-3xl p-8 sm:p-10 border border-[#C8A96A]/45 shadow-2xs text-center flex flex-col justify-between items-center">
+          <div className="bg-[#F7F7F5] rounded-2xl p-8 sm:p-10 border border-[#E5E5E5] text-center flex flex-col justify-between items-center">
             <div>
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#9E7F43] mb-2 font-sans">
-                <Building2 className="w-4 h-4 text-[#065F46]" />
+              <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#9E7F43] mb-2">
+                <Building2 className="w-4 h-4 text-[#9E7F43]" />
                 <span>Dokumentasi Fasilitas</span>
               </div>
-              <h3 className="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#063B2C] mb-3">
+              <h3 className="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#0D0D0D] mb-3">
                 {siteConfig.fasilitasTitle}
               </h3>
-              <p className="text-xs sm:text-sm text-[#44564F] max-w-md mx-auto mb-7 leading-relaxed font-light">
+              <p className="text-xs sm:text-sm text-[#555555] max-w-md mx-auto mb-7 leading-relaxed font-light">
                 {siteConfig.fasilitasDesc}
               </p>
             </div>
@@ -291,7 +186,7 @@ export const InfoUmrohHajiSection: React.FC<InfoUmrohHajiSectionProps> = ({
                 e.preventDefault();
                 onOpenFasilitas?.();
               }}
-              className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-gradient-to-r from-[#065F46] to-[#059669] hover:brightness-110 text-white border border-[#C8A96A]/45 text-xs font-bold uppercase tracking-wider rounded-full transition-all shadow-sm"
+              className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 bg-[#0D0D0D] hover:bg-[#222222] text-white border border-[#C8A96A] text-xs font-bold uppercase tracking-wider rounded-full transition-all shadow-2xs"
             >
               <span>Lihat Fasilitas</span>
               <ArrowRight className="w-4 h-4 text-[#DFC793]" />
@@ -299,11 +194,10 @@ export const InfoUmrohHajiSection: React.FC<InfoUmrohHajiSectionProps> = ({
           </div>
         </div>
 
-        {/* 4. BOOKING HOTEL & TAXI MAKKAH - MADINAH */}
-        <div className="mt-10">
+        {/* Preserved Direct Booking Hotel & Taxi Card */}
+        <div id="booking-tanah-suci">
           <BookingHotelTaxiCard />
         </div>
-
       </div>
     </div>
   );

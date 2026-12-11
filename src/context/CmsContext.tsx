@@ -44,6 +44,8 @@ import {
   DEFAULT_SERVICES,
   DEFAULT_BAITULLAH_MEDIA,
   DEFAULT_HERO_SLIDER_MEDIA,
+  DEFAULT_HOTEL_CAROUSEL,
+  DEFAULT_TAXI_CAROUSEL,
   DEFAULT_ARTICLES,
 } from '../data/defaultCmsContent';
 import { ArticleItem } from '../data/articles';
@@ -80,13 +82,17 @@ interface CmsContextValue {
   hasFirestoreArticles: boolean;
   hasFirestoreBaitullahMedia: boolean;
   hasFirestoreHeroSlider: boolean;
+  hasFirestoreHotelMedia: boolean;
+  hasFirestoreTransportasiMedia: boolean;
   cmsLoading: boolean;
   authReady: boolean;
+  authCheckingAdmin: boolean;
   currentUser: User | null;
   isAdmin: boolean;
   isBootstrappedAdmin: boolean;
   needsEmailVerification: boolean;
   refreshCms: () => Promise<void>;
+  refreshAdminSession: () => Promise<boolean>;
   loginWithAdminId: (idOrEmail: string, password: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
   logoutAdmin: () => Promise<void>;
@@ -98,6 +104,7 @@ interface CmsContextValue {
   saveArticleItem: (article: ArticleItem, order?: number) => Promise<void>;
   deleteArticleItem: (id: string) => Promise<void>;
   saveMediaItem: (item: CmsMediaItem) => Promise<void>;
+  saveMediaItemsBatch: (items: CmsMediaItem[]) => Promise<void>;
   swapMediaOrder: (
     first: CmsMediaItem,
     firstOrder: number,
@@ -125,6 +132,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [cmsLoading, setCmsLoading] = useState<boolean>(true);
 
   const [authReady, setAuthReady] = useState<boolean>(false);
+  const [authCheckingAdmin, setAuthCheckingAdmin] = useState<boolean>(true);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
 
@@ -243,35 +251,46 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     void loadPublicCmsData();
   }, [loadPublicCmsData]);
 
+  const resolveAdminRole = useCallback(async (user: User): Promise<boolean> => {
+    try {
+      const emailLower = (user.email || '').trim().toLowerCase();
+      if (user.emailVerified && emailLower === BOOTSTRAPPED_ADMIN_EMAIL) {
+        return true;
+      }
+      if (user.emailVerified) {
+        const adminDoc = await getDoc(doc(db, 'admins', user.uid));
+        return adminDoc.exists();
+      }
+      return false;
+    } catch {
+      return false;
+    }
+  }, []);
+
   useEffect(() => {
+    let active = true;
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (!active) return;
       setCurrentUser(user);
       if (!user) {
         setIsAdmin(false);
+        setAuthCheckingAdmin(false);
         setAuthReady(true);
         return;
       }
 
-      try {
-        if (user.emailVerified && user.email === BOOTSTRAPPED_ADMIN_EMAIL) {
-          setIsAdmin(true);
-          setAuthReady(true);
-          return;
-        }
-        if (user.emailVerified) {
-          const adminDoc = await getDoc(doc(db, 'admins', user.uid));
-          setIsAdmin(adminDoc.exists());
-        } else {
-          setIsAdmin(false);
-        }
-      } catch {
-        setIsAdmin(false);
-      } finally {
-        setAuthReady(true);
-      }
+      setAuthCheckingAdmin(true);
+      const allowed = await resolveAdminRole(user);
+      if (!active) return;
+      setIsAdmin(allowed);
+      setAuthCheckingAdmin(false);
+      setAuthReady(true);
     });
-    return unsubscribe;
-  }, []);
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [resolveAdminRole]);
 
   const ensureVerifiedAdmin = (): string => {
     if (!auth.currentUser || !isAdmin) {
@@ -280,18 +299,65 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return auth.currentUser.uid;
   };
 
+  const refreshAdminSession = async (): Promise<boolean> => {
+    const user = auth.currentUser;
+    if (!user) {
+      setCurrentUser(null);
+      setIsAdmin(false);
+      setAuthCheckingAdmin(false);
+      setAuthReady(true);
+      return false;
+    }
+
+    setAuthCheckingAdmin(true);
+    try {
+      await user.reload();
+      await user.getIdToken(true);
+      const refreshed = auth.currentUser || user;
+      setCurrentUser(refreshed);
+      const allowed = await resolveAdminRole(refreshed);
+      setIsAdmin(allowed);
+      return allowed;
+    } finally {
+      setAuthCheckingAdmin(false);
+      setAuthReady(true);
+    }
+  };
+
   const loginWithAdminId = async (idOrEmail: string, password: string) => {
-    const cleaned = idOrEmail.trim();
+    const cleaned = idOrEmail.trim().toLowerCase();
     const email = cleaned.includes('@') ? cleaned : `${cleaned}@faridatourtravel.com`;
-    await signInWithEmailAndPassword(auth, email, password);
+    const cred = await signInWithEmailAndPassword(auth, email, password);
+    setAuthCheckingAdmin(true);
+    try {
+      setCurrentUser(cred.user);
+      const allowed = await resolveAdminRole(cred.user);
+      setIsAdmin(allowed);
+    } finally {
+      setAuthCheckingAdmin(false);
+      setAuthReady(true);
+    }
   };
 
   const loginWithGoogle = async () => {
-    await signInWithPopup(auth, googleProvider);
+    const cred = await signInWithPopup(auth, googleProvider);
+    setAuthCheckingAdmin(true);
+    try {
+      setCurrentUser(cred.user);
+      const allowed = await resolveAdminRole(cred.user);
+      setIsAdmin(allowed);
+    } finally {
+      setAuthCheckingAdmin(false);
+      setAuthReady(true);
+    }
   };
 
   const logoutAdmin = async () => {
     await signOut(auth);
+    setCurrentUser(null);
+    setIsAdmin(false);
+    setAuthCheckingAdmin(false);
+    setAuthReady(true);
   };
 
   const changeAdminPassword = async (currentPassword: string, newPassword: string) => {
@@ -487,6 +553,14 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     updatedBy: uid,
   });
 
+  const getDefaultFallbackForSection = (section: CmsMediaItem['section']): CmsMediaItem[] => {
+    if (section === 'galeri_baitullah') return DEFAULT_BAITULLAH_MEDIA;
+    if (section === 'hero_slider') return DEFAULT_HERO_SLIDER_MEDIA;
+    if (section === 'hotel') return DEFAULT_HOTEL_CAROUSEL;
+    if (section === 'transportasi') return DEFAULT_TAXI_CAROUSEL;
+    return [];
+  };
+
   const saveMediaItem = async (item: CmsMediaItem) => {
     const uid = ensureVerifiedAdmin();
     const docId = sanitizeId(item.id || item.title, item.section);
@@ -496,13 +570,14 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       throw new Error('URL atau file gambar wajib diisi.');
     }
 
-    const hasHeroDocs = firestoreMedia.some((m) => m.section === 'hero_slider');
+    const hasSectionDocs = firestoreMedia.some((m) => m.section === item.section);
+    const defaultFallbacks = getDefaultFallbackForSection(item.section);
 
     try {
-      if (item.section === 'hero_slider' && !hasHeroDocs) {
+      if (defaultFallbacks.length > 0 && !hasSectionDocs) {
         const batch = writeBatch(db);
-        DEFAULT_HERO_SLIDER_MEDIA.forEach((defItem) => {
-          const defId = sanitizeId(defItem.id, 'hero_slider');
+        defaultFallbacks.forEach((defItem) => {
+          const defId = sanitizeId(defItem.id, item.section);
           if (defId !== docId) {
             batch.set(doc(db, 'media_items', defId), buildMediaPayload(defItem, uid));
           }
@@ -518,6 +593,43 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const saveMediaItemsBatch = async (items: CmsMediaItem[]) => {
+    const uid = ensureVerifiedAdmin();
+    if (items.length === 0) return;
+
+    const batch = writeBatch(db);
+    const seededSections = new Set<CmsMediaItem['section']>();
+
+    items.forEach((item) => {
+      const docId = sanitizeId(item.id || item.title, item.section);
+      const payload = buildMediaPayload(item, uid);
+      if (!payload.imageUrl) {
+        throw new Error('URL atau file gambar wajib diisi.');
+      }
+
+      const hasSectionDocs = firestoreMedia.some((m) => m.section === item.section);
+      const defaultFallbacks = getDefaultFallbackForSection(item.section);
+      if (defaultFallbacks.length > 0 && !hasSectionDocs && !seededSections.has(item.section)) {
+        seededSections.add(item.section);
+        defaultFallbacks.forEach((defItem) => {
+          const defId = sanitizeId(defItem.id, item.section);
+          if (!items.some((incoming) => sanitizeId(incoming.id || incoming.title, incoming.section) === defId)) {
+            batch.set(doc(db, 'media_items', defId), buildMediaPayload(defItem, uid));
+          }
+        });
+      }
+
+      batch.set(doc(db, 'media_items', docId), payload);
+    });
+
+    try {
+      await batch.commit();
+      await loadPublicCmsData();
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, 'media_items');
+    }
+  };
+
   const swapMediaOrder = async (
     first: CmsMediaItem,
     firstOrder: number,
@@ -527,12 +639,13 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const uid = ensureVerifiedAdmin();
     const firstId = sanitizeId(first.id, first.section);
     const secondId = sanitizeId(second.id, second.section);
-    const hasHeroDocs = firestoreMedia.some((m) => m.section === 'hero_slider');
+    const hasSectionDocs = firestoreMedia.some((m) => m.section === first.section);
+    const defaultFallbacks = getDefaultFallbackForSection(first.section);
 
     const batch = writeBatch(db);
-    if (first.section === 'hero_slider' && !hasHeroDocs) {
-      DEFAULT_HERO_SLIDER_MEDIA.forEach((defItem) => {
-        const defId = sanitizeId(defItem.id, 'hero_slider');
+    if (defaultFallbacks.length > 0 && !hasSectionDocs) {
+      defaultFallbacks.forEach((defItem) => {
+        const defId = sanitizeId(defItem.id, first.section);
         const targetOrder =
           defId === firstId ? firstOrder : defId === secondId ? secondOrder : defItem.order;
         batch.set(doc(db, 'media_items', defId), buildMediaPayload(defItem, uid, targetOrder));
@@ -568,17 +681,18 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         // Ignore missing storage objects so Firestore metadata can still be deleted
       }
     }
-    const hasHeroDocs = firestoreMedia.some((m) => m.section === 'hero_slider');
+    const hasSectionDocs = firestoreMedia.some((m) => m.section === item.section);
+    const defaultFallbacks = getDefaultFallbackForSection(item.section);
 
     try {
-      if (item.section === 'hero_slider' && !hasHeroDocs) {
-        const remaining = DEFAULT_HERO_SLIDER_MEDIA.filter(
-          (defItem) => sanitizeId(defItem.id, 'hero_slider') !== docId
+      if (defaultFallbacks.length > 0 && !hasSectionDocs) {
+        const remaining = defaultFallbacks.filter(
+          (defItem) => sanitizeId(defItem.id, item.section) !== docId
         );
         if (remaining.length > 0) {
           const batch = writeBatch(db);
           remaining.forEach((defItem, i) => {
-            const defId = sanitizeId(defItem.id, 'hero_slider');
+            const defId = sanitizeId(defItem.id, item.section);
             batch.set(doc(db, 'media_items', defId), buildMediaPayload(defItem, uid, i + 1));
           });
           await batch.commit();
@@ -597,17 +711,34 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     folder: string
   ): Promise<{ imageUrl: string; storagePath: string }> => {
     ensureVerifiedAdmin();
-    if (!file.type.startsWith('image/')) {
-      throw new Error('File harus berupa gambar (JPG, PNG, atau WebP).');
+    const allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    const hasAllowedExt = /\.(jpe?g|png|webp)$/i.test(file.name);
+    const mimeLower = (file.type || '').toLowerCase();
+    const isMimeAllowed = mimeLower ? allowedMimes.includes(mimeLower) : hasAllowedExt;
+
+    if (!isMimeAllowed && !hasAllowedExt) {
+      throw new Error('Format file tidak didukung. Gunakan gambar JPG, JPEG, PNG, atau WEBP.');
     }
-    if (file.size > 5 * 1024 * 1024) {
-      throw new Error('Ukuran gambar maksimal 5 MB.');
+    if (file.size > 8 * 1024 * 1024) {
+      throw new Error('Ukuran setiap foto maksimal 8 MB.');
     }
 
+    const resolvedContentType =
+      mimeLower && allowedMimes.includes(mimeLower)
+        ? mimeLower === 'image/jpg'
+          ? 'image/jpeg'
+          : mimeLower
+        : file.name.toLowerCase().endsWith('.png')
+        ? 'image/png'
+        : file.name.toLowerCase().endsWith('.webp')
+        ? 'image/webp'
+        : 'image/jpeg';
+
     const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-    const storagePath = `cms/${sanitizeId(folder, 'media')}/${Date.now()}_${safeFileName}`;
+    const uniqueSuffix = Math.random().toString(36).slice(2, 7);
+    const storagePath = `cms/${sanitizeId(folder, 'media')}/${Date.now()}_${uniqueSuffix}_${safeFileName}`;
     const storageRef = ref(storage, storagePath);
-    await uploadBytes(storageRef, file);
+    await uploadBytes(storageRef, file, { contentType: resolvedContentType });
     const imageUrl = await getDownloadURL(storageRef);
     return { imageUrl, storagePath };
   };
@@ -718,8 +849,8 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const firestoreBaitullah = firestoreMedia.filter((m) => m.section === 'galeri_baitullah');
-  const hotelMedia = firestoreMedia.filter((m) => m.section === 'hotel');
-  const transportasiMedia = firestoreMedia.filter((m) => m.section === 'transportasi');
+  const firestoreHotel = firestoreMedia.filter((m) => m.section === 'hotel');
+  const firestoreTransportasi = firestoreMedia.filter((m) => m.section === 'transportasi');
   const hotelTaxiSliderMedia = firestoreMedia.filter(
     (m) => m.section === 'hotel_taxi_slider'
   );
@@ -731,8 +862,9 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     articles: firestoreArticles ?? DEFAULT_ARTICLES,
     baitullahMedia:
       firestoreBaitullah.length > 0 ? firestoreBaitullah : DEFAULT_BAITULLAH_MEDIA,
-    hotelMedia,
-    transportasiMedia,
+    hotelMedia: firestoreHotel.length > 0 ? firestoreHotel : DEFAULT_HOTEL_CAROUSEL,
+    transportasiMedia:
+      firestoreTransportasi.length > 0 ? firestoreTransportasi : DEFAULT_TAXI_CAROUSEL,
     hotelTaxiSliderMedia,
     heroSliderMedia:
       firestoreHeroSlider.length > 0 ? firestoreHeroSlider : DEFAULT_HERO_SLIDER_MEDIA,
@@ -740,15 +872,20 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     hasFirestoreArticles: Boolean(firestoreArticles && firestoreArticles.length > 0),
     hasFirestoreBaitullahMedia: firestoreBaitullah.length > 0,
     hasFirestoreHeroSlider: firestoreHeroSlider.length > 0,
+    hasFirestoreHotelMedia: firestoreHotel.length > 0,
+    hasFirestoreTransportasiMedia: firestoreTransportasi.length > 0,
     cmsLoading,
     authReady,
+    authCheckingAdmin,
     currentUser,
     isAdmin,
     isBootstrappedAdmin: Boolean(
-      currentUser?.emailVerified && currentUser?.email === BOOTSTRAPPED_ADMIN_EMAIL
+      currentUser?.emailVerified &&
+        (currentUser.email || '').trim().toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL
     ),
     needsEmailVerification: Boolean(currentUser && !currentUser.emailVerified),
     refreshCms: loadPublicCmsData,
+    refreshAdminSession,
     loginWithAdminId,
     loginWithGoogle,
     logoutAdmin,
@@ -760,6 +897,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     saveArticleItem,
     deleteArticleItem,
     saveMediaItem,
+    saveMediaItemsBatch,
     swapMediaOrder,
     deleteMediaItem,
     uploadImageToStorage,

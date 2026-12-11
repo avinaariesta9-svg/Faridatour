@@ -6,6 +6,7 @@ import paketHajiArafahImg from '../assets/images/paket_haji_arafah_1796942183074
 import heroHotelMakkahImg from '../assets/images/hero_hotel_makkah.jpg';
 import heroHotelMadinahImg from '../assets/images/hero_hotel_madinah.jpg';
 import heroArmadaTaxiImg from '../assets/images/hero_armada_taxi.jpg';
+import busUmrohImg from '../assets/images/bus_umroh_executive.jpg';
 import { articlesData, ArticleItem } from './articles';
 
 export interface SiteConfigData {
@@ -100,9 +101,8 @@ export const DEFAULT_SITE_CONFIG: SiteConfigData = {
   tagline: 'Menemani Perjalanan Ibadah Anda dengan Amanah dan Penuh Makna.',
   logoUrl: '',
   cityLabel: 'Salatiga',
-  heroTitle: 'Mau Umroh atau Haji tapi Bingung Mulai dari Mana?',
-  heroSubtitle:
-    'Ngobrol dulu saja, gratis. Saya Hj. IDA R, warga Salatiga. Saya bantu jelaskan informasi Umroh dan Haji dengan bahasa yang gampang dipahami.',
+  heroTitle: 'MELAYANI PERJALANAN IBADAH ANDA',
+  heroSubtitle: 'Umroh • Haji • Hotel • Transportasi Makkah & Madinah',
   heroImageUrl: kabahImg,
   pillar1Title: 'Konsultasi Hangat',
   pillar1Desc: 'Diskusi santai dan terbuka tanpa rasa sungkan ataupun tekanan.',
@@ -133,13 +133,12 @@ export const DEFAULT_SITE_CONFIG: SiteConfigData = {
   fasilitasDesc:
     'Galeri dokumentasi foto asli akomodasi hotel dan transportasi travel dari dokumentasi klien.',
   hotelTaxiTitle: 'BOOKING HOTEL & TAXI MAKKAH – MADINAH',
-  hotelTaxiContactName: 'H. Ashraf B',
+  hotelTaxiContactName: 'H ASHRAF B',
   hotelTaxiWhatsappNumber: '966567744379',
   hotelTaxiWhatsappDisplay: '+966 56 774 4379',
   hotelTaxiServices:
     'Booking hotel di Makkah.\nBooking hotel di Madinah.\nTaxi dan transportasi Makkah–Madinah.\nAntar-jemput bandara.\nTransportasi ziarah.',
-  hotelTaxiNote:
-    'Silakan hubungi H. Ashraf B untuk informasi dan pemesanan hotel maupun transportasi di Tanah Suci.',
+  hotelTaxiNote: 'Mitra Booking Hotel & Taxi Makkah – Madinah',
   partnerProfileImageUrl: '',
   lokasiHeading: 'Lokasi & Suasana Konsultasi',
   lokasiDesc:
@@ -217,46 +216,68 @@ export const DEFAULT_SERVICES: CmsServiceItem[] = [
     order: 3,
   },
   {
-    id: 'biaya-syarat',
+    id: 'layanan-umrah-haji',
     kind: 'layanan',
-    category: 'Transparansi Komponen Ibadah',
-    title: 'Info Biaya & Syarat Umroh/Haji',
+    category: 'Ibadah Tanah Suci',
+    title: 'Umrah & Haji',
     summary:
-      'Bimbingan memahami komponen biaya sebenarnya (tiket pesawat, visa, hotel, konsumsi, transportasi lokal) dan berkas persyaratan resmi tanpa mark-up atau angka fiktif.',
+      'Bimbingan menyeluruh memahami program Umroh reguler, Umroh keluarga ramah lansia, hingga jalur Haji Khusus & Furoda berizin resmi Kemenag RI.',
+    imageUrl: kabahImg,
+    imageAlt: "Masjidil Haram Ka'bah untuk layanan informasi Umrah dan Haji",
     points: [
-      'Rincian komponen wajib vs pengeluaran pribadi',
-      'Penjelasan syarat paspor dan administrasi keluarga',
-      'Verifikasi biaya wajar standar Kementerian Agama',
+      'Transparansi komponen biaya riil & verifikasi izin PPIU/PIHK',
+      'Konsultasi persiapan berkas paspor, vaksinasi, dan manasik',
+      'Perencanaan tabungan syariah secara bertahap & aman',
     ],
     order: 4,
   },
   {
-    id: 'cek-travel',
+    id: 'layanan-hotel-makkah-madinah',
     kind: 'layanan',
-    category: 'Keamanan Legalitas PPIU & PIHK',
-    title: 'Cara Memeriksa Travel Resmi',
+    category: 'Akomodasi Tanah Suci',
+    title: 'Hotel Makkah & Madinah',
     summary:
-      'Edukasi langkah mandiri mengecek izin Penyelenggara Perjalanan Ibadah Umroh (PPIU) dan Haji Khusus (PIHK) resmi melalui kanal SISKOPATUH Kemenag RI.',
+      'Layanan informasi dan pemesanan hotel nyaman dekat Masjidil Haram serta Masjid Nabawi bersama mitra resmi di Tanah Suci.',
+    imageUrl: heroHotelMakkahImg,
+    imageAlt: 'Hotel mewah Makkah dan Madinah dekat pelataran Masjid',
     points: [
-      'Panduan cek nomor SK izin travel di Kemenag',
-      'Menerapkan prinsip 5 Pasti Umroh Kemenag RI',
-      'Ciri-ciri penawaran mencurigakan / skema ponzi',
+      'Pilihan hotel strategis di kawasan Makkah & Madinah',
+      'Rekomendasi akomodasi ramah lansia dekat pelataran masjid',
+      'Koordinasi reservasi langsung bersama H. Ashraf B',
     ],
     order: 5,
   },
   {
-    id: 'tabungan',
+    id: 'layanan-taxi-transportasi',
     kind: 'layanan',
-    category: 'Langkah Nyata Menuju Baitullah',
-    title: 'Perencanaan Tabungan Umroh/Haji',
+    category: 'Armada & Mobilitas',
+    title: 'Taxi & Transportasi',
     summary:
-      'Konsultasi menyusun alokasi tabungan syariah secara terencana dan aman tanpa terbebani, cocok untuk rencana ibadah pribadi maupun membiayai orang tua tercinta.',
+      'Penyediaan armada taxi dan kendaraan nyaman untuk antar-jemput bandara, rute Makkah–Madinah, serta ziarah kota suci.',
+    imageUrl: heroArmadaTaxiImg,
+    imageAlt: 'Armada taxi dan transportasi premium jamaah umroh di Arab Saudi',
     points: [
-      'Simulasi hitungan target waktu keberangkatan',
-      'Rekomendasi menabung di rekening bank syariah terpercaya',
-      'Menghindari skema dana talangan berisiko tinggi',
+      'Antar-jemput bandara Jeddah & Madinah tepat waktu',
+      'Transportasi privat Makkah–Madinah & ziarah bersejarah',
+      'Pemesanan praktis via WhatsApp mitra layanan resmi',
     ],
     order: 6,
+  },
+  {
+    id: 'layanan-jamaah',
+    kind: 'layanan',
+    category: 'Pendampingan & Edukasi',
+    title: 'Layanan Jamaah',
+    summary:
+      'Konsultasi hangat dan tatap muka bersama Hj. IDA R di Salatiga untuk membantu kesiapan fisik, dokumen, hingga etika keberangkatan jamaah.',
+    imageUrl: galeriThawafImg,
+    imageAlt: 'Pendampingan dan layanan informasi jamaah di pelataran Masjidil Haram',
+    points: [
+      'Konsultasi gratis tatap muka di Salatiga atau via WhatsApp',
+      'Edukasi 5 Pasti Umroh Kemenag & pemeriksaan akta perjanjian',
+      'Pendampingan informasi keluarga & calon jamaah lansia',
+    ],
+    order: 7,
   },
   {
     id: 'panduan-1',
@@ -319,48 +340,48 @@ export const DEFAULT_SERVICES: CmsServiceItem[] = [
 
 export const DEFAULT_BAITULLAH_MEDIA: CmsMediaItem[] = [
   {
-    id: 'thawaf-kabah',
+    id: 'galeri-hotel-makkah',
     section: 'galeri_baitullah',
-    locationOrLabel: 'Makkah Al-Mukarramah',
-    title: "Kekhusyukan Thawaf Jamaah di Pelataran Ka'bah",
-    imageUrl: galeriThawafImg,
-    alt: "Suasana jamaah melaksanakan thawaf di pelataran Masjidil Haram menghadap Ka'bah",
+    locationOrLabel: 'Hotel Makkah & Madinah',
+    title: 'Hotel Pilihan Dekat Masjidil Haram',
+    imageUrl: heroHotelMakkahImg,
+    alt: 'Hotel bintang pilihan di Makkah dan Madinah dekat pelataran masjid',
     order: 1,
   },
   {
-    id: 'payung-nabawi',
+    id: 'galeri-masjidil-haram',
     section: 'galeri_baitullah',
-    locationOrLabel: 'Madinah Al-Munawwarah',
-    title: 'Keteduhan Payung Pelataran Masjid Nabawi',
-    imageUrl: galeriPayungNabawiImg,
-    alt: 'Pelataran Payung Masjid Nabawi Madinah Al-Munawwarah',
+    locationOrLabel: 'Makkah Al-Mukarramah',
+    title: "Masjidil Haram & Ka'bah Al-Musyarrafah",
+    imageUrl: kabahImg,
+    alt: "Keagungan Ka'bah Al-Musyarrafah di Masjidil Haram Makkah",
     order: 2,
   },
   {
-    id: 'masjidil-haram',
+    id: 'galeri-masjid-nabawi',
     section: 'galeri_baitullah',
-    locationOrLabel: 'Masjidil Haram',
-    title: "Ka'bah Al-Musyarrafah Pusat Rindu Jamaah",
-    imageUrl: kabahImg,
-    alt: "Keagungan Ka'bah Al-Musyarrafah di Masjidil Haram Makkah",
+    locationOrLabel: 'Madinah Al-Munawwarah',
+    title: 'Masjid Nabawi & Kubah Hijau',
+    imageUrl: nabawiImg,
+    alt: 'Kubah Hijau dan kemegahan Masjid Nabawi di Madinah',
     order: 3,
   },
   {
-    id: 'kubah-hijau',
+    id: 'galeri-bus-eksekutif',
     section: 'galeri_baitullah',
-    locationOrLabel: 'Raudhah & Nabawi',
-    title: 'Kubah Hijau Masjid Nabawi Madinah',
-    imageUrl: nabawiImg,
-    alt: 'Kubah Hijau dan kemegahan Masjid Nabawi di Madinah',
+    locationOrLabel: 'Transportasi Rombongan',
+    title: 'Armada Bus Eksekutif Jamaah',
+    imageUrl: busUmrohImg,
+    alt: 'Bus eksekutif pariwisata modern untuk perjalanan jamaah umroh',
     order: 4,
   },
   {
-    id: 'padang-arafah',
+    id: 'galeri-armada-taxi',
     section: 'galeri_baitullah',
-    locationOrLabel: 'Armuzna · Arafah',
-    title: 'Suasana Padang Arafah Musim Haji',
-    imageUrl: paketHajiArafahImg,
-    alt: 'Tenda-tenda putih jamaah haji di kawasan Padang Arafah',
+    locationOrLabel: 'Armada Privat Tanah Suci',
+    title: 'Layanan Taxi Makkah & Madinah',
+    imageUrl: heroArmadaTaxiImg,
+    alt: 'Armada taxi premium untuk jamaah umroh Makkah dan Madinah',
     order: 5,
   },
 ];
@@ -398,6 +419,232 @@ export const DEFAULT_HERO_SLIDER_MEDIA: CmsMediaItem[] = [
     imageUrl: heroArmadaTaxiImg,
     alt: 'Armada taxi premium untuk jamaah umroh',
     order: 3,
+  },
+];
+
+export const DEFAULT_HOTEL_CAROUSEL: CmsMediaItem[] = [
+  {
+    id: 'hotel-jumeirah-jabal-omar',
+    section: 'hotel',
+    locationOrLabel: 'Makkah · Jabal Omar',
+    title: 'Jumeirah Jabal Omar Makkah',
+    description:
+      'Akomodasi bintang lima eksklusif di kawasan Jabal Omar dengan akses langsung menuju Masjidil Haram.',
+    imageUrl: '/assets/aistudio/IMG-20261204-WA0100_d1efc6e2.jpg',
+    alt: 'Hotel Jumeirah Jabal Omar Makkah dekat Masjidil Haram',
+    order: 1,
+  },
+  {
+    id: 'hotel-hilton-convention-makkah',
+    section: 'hotel',
+    locationOrLabel: 'Makkah · Jabal Omar',
+    title: 'Hilton Convention Jabal Omar Makkah',
+    description:
+      'Hotel bintang lima nyaman di kawasan Jabal Omar, strategis dan ramah bagi keluarga maupun jamaah lansia.',
+    imageUrl: '/assets/aistudio/IMG-20261204-WA0101_6577ecc2.jpg',
+    alt: 'Hotel Hilton Convention Jabal Omar Makkah',
+    order: 2,
+  },
+  {
+    id: 'hotel-rotana-jabal-omar',
+    section: 'hotel',
+    locationOrLabel: 'Makkah · Jabal Omar',
+    title: 'Rotana Jabal Omar Makkah',
+    description:
+      'Suite modern dan ruang istirahat luas dengan pemandangan kawasan Masjidil Haram.',
+    imageUrl: '/assets/aistudio/IMG-20261204-WA0098_2312d606.jpg',
+    alt: 'Hotel Rotana Jabal Omar Makkah',
+    order: 3,
+  },
+  {
+    id: 'hotel-hilton-al-madinah',
+    section: 'hotel',
+    locationOrLabel: 'Madinah Al-Munawwarah',
+    title: 'Hilton Al Madinah',
+    description:
+      'Hotel pilihan tepat di pelataran Masjid Nabawi dengan akses cepat bagi jamaah ibadah harian.',
+    imageUrl: '/assets/aistudio/IMG-20261204-WA0099_7bc30dd5.jpg',
+    alt: 'Hotel Hilton Al Madinah dekat Masjid Nabawi',
+    order: 4,
+  },
+  {
+    id: 'hotel-novotel-madinah',
+    section: 'hotel',
+    locationOrLabel: 'Madinah Al-Munawwarah',
+    title: 'Novotel Madinah',
+    description:
+      'Lokasi strategis di Madinah dengan pilihan kamar nyaman dan pelayanan berstandar internasional.',
+    imageUrl: '/assets/aistudio/IMG-20261204-WA0109_2728eed5.jpg',
+    alt: 'Hotel Novotel Madinah dan fasilitas kamar',
+    order: 5,
+  },
+  {
+    id: 'hotel-millennium-aqeeq-haram',
+    section: 'hotel',
+    locationOrLabel: 'Madinah · Area Haram',
+    title: 'Grand Millennium Al Haram & Al Aqeeq',
+    description:
+      'Pilihan akomodasi premium di Madinah untuk jamaah umroh maupun rombongan keluarga.',
+    imageUrl: '/assets/aistudio/IMG-20261204-WA0107_c8c3f35b.jpg',
+    alt: 'Grand Millennium Al Haram Hotel dan Millennium Al Aqeeq Hotel Madinah',
+    order: 6,
+  },
+  {
+    id: 'hotel-hilton-madeen',
+    section: 'hotel',
+    locationOrLabel: 'Madinah Al-Munawwarah',
+    title: 'Hilton Madeen Hotel',
+    description:
+      'Penginapan nyaman berdekatan dengan kawasan pelataran Masjid Nabawi.',
+    imageUrl: '/assets/aistudio/IMG-20261204-WA0105_42b321e3.jpg',
+    alt: 'Hilton Madeen Hotel Madinah',
+    order: 7,
+  },
+  {
+    id: 'hotel-worth-tharawat',
+    section: 'hotel',
+    locationOrLabel: 'Tanah Suci · Lobi Hotel',
+    title: 'Worth Tharawat Hotel',
+    description:
+      'Area lobi hotel yang luas, bersih, dan nyaman untuk penerimaan jamaah.',
+    imageUrl: '/assets/aistudio/IMG-20261204-WA0104_fd7c6d40.jpg',
+    alt: 'Lobi Worth Tharawat Hotel Tanah Suci',
+    order: 8,
+  },
+  {
+    id: 'hotel-kamar-quad-jamaah',
+    section: 'hotel',
+    locationOrLabel: 'Akomodasi Kamar Jamaah',
+    title: 'Kamar Quad Nyaman & Bersih',
+    description:
+      'Kamar 4 tempat tidur tertata rapi untuk kenyamanan istirahat jamaah selama beribadah.',
+    imageUrl: '/assets/aistudio/IMG-20261204-WA0102_2a64a88b.jpg',
+    alt: 'Kamar Quad hotel jamaah umroh dengan 4 tempat tidur',
+    order: 9,
+  },
+];
+
+export const DEFAULT_TAXI_CAROUSEL: CmsMediaItem[] = [
+  {
+    id: 'taxi-layanan-privat-2026',
+    section: 'transportasi',
+    locationOrLabel: 'Makkah · Madinah · Bandara',
+    title: 'Layanan Transportasi Privat Staria & Hiace 2026',
+    description:
+      'Antar-jemput Bandara Jeddah & Madinah, transfer Makkah–Madinah, serta ziarah dengan armada modern.',
+    imageUrl: '/assets/aistudio/IMG-20261204-WA0110_61daf851.jpg',
+    alt: 'Layanan transportasi privat Staria dan Toyota Hiace Makkah Madinah',
+    order: 1,
+  },
+  {
+    id: 'taxi-hiace-depan',
+    section: 'transportasi',
+    locationOrLabel: 'Armada Toyota Hiace',
+    title: 'Toyota Hiace Eksekutif Jamaah (Tampak Depan)',
+    description:
+      'Unit Toyota Hiace bersih dan terawat siap melayani perjalanan keluarga maupun rombongan kecil.',
+    imageUrl: '/assets/aistudio/IMG-20261204-WA0119_9544b827.jpg',
+    alt: 'Armada Toyota Hiace tampak depan untuk transportasi jamaah',
+    order: 2,
+  },
+  {
+    id: 'taxi-hiace-samping-serong',
+    section: 'transportasi',
+    locationOrLabel: 'Armada Toyota Hiace',
+    title: 'Armada Hiace Kabin Luas & AC Sejuk',
+    description:
+      'Kabin lapang dengan kapasitas hingga 10 penumpang dan ruang bagasi nyaman.',
+    imageUrl: '/assets/aistudio/IMG-20261204-WA0118_9348f2fa.jpg',
+    alt: 'Armada Toyota Hiace putih tampak samping kanan depan',
+    order: 3,
+  },
+  {
+    id: 'taxi-hiace-rute-madinah',
+    section: 'transportasi',
+    locationOrLabel: 'Rute Makkah – Madinah',
+    title: 'Perjalanan Nyaman Antar Kota Suci',
+    description:
+      'Pengemudi berpengalaman siap mengantar tepat waktu dari hotel ke hotel.',
+    imageUrl: '/assets/aistudio/IMG-20261204-WA0120_a0aee9ab.jpg',
+    alt: 'Toyota Hiace dalam perjalanan antar kota suci Arab Saudi',
+    order: 4,
+  },
+  {
+    id: 'taxi-hiace-ziarah',
+    section: 'transportasi',
+    locationOrLabel: 'Ziarah & City Tour',
+    title: 'Layanan Ziarah Masjid Bersejarah',
+    description:
+      'Tersedia untuk paket ziarah Makkah, Madinah, serta pengantaran miqat.',
+    imageUrl: '/assets/aistudio/IMG-20261204-WA0114_673ab538.jpg',
+    alt: 'Armada Hiace siap melayani ziarah kota suci',
+    order: 5,
+  },
+  {
+    id: 'taxi-hiace-samping-kiri',
+    section: 'transportasi',
+    locationOrLabel: 'Armada Siap Jalan',
+    title: 'Toyota Hiace Putih Kondisi Prima',
+    description:
+      'Pemeriksaan rutin memastikan keamanan dan kenyamanan selama perjalanan ibadah.',
+    imageUrl: '/assets/aistudio/IMG-20261204-WA0116_ac9a1b1d.jpg',
+    alt: 'Armada Toyota Hiace tampak samping kiri',
+    order: 6,
+  },
+  {
+    id: 'taxi-hiace-bandara',
+    section: 'transportasi',
+    locationOrLabel: 'Antar-Jemput Bandara',
+    title: 'Penjemputan Bandara Jeddah & Madinah',
+    description:
+      'Layanan penjemputan langsung di terminal kedatangan menuju lobi hotel.',
+    imageUrl: '/assets/aistudio/IMG-20261204-WA0115_f06c42c7.jpg',
+    alt: 'Armada Hiace penjemputan bandara jamaah umroh',
+    order: 7,
+  },
+  {
+    id: 'taxi-hiace-eksterior',
+    section: 'transportasi',
+    locationOrLabel: 'Transportasi Privat',
+    title: 'Armada Resmi Rombongan Keluarga',
+    description:
+      'Nyaman untuk perjalanan jamaah keluarga, lansia, maupun rombongan.',
+    imageUrl: '/assets/aistudio/IMG-20261204-WA0117_6f466c1c.jpg',
+    alt: 'Armada Toyota Hiace transportasi privat jamaah',
+    order: 8,
+  },
+  {
+    id: 'taxi-hiace-kawasan-bukit',
+    section: 'transportasi',
+    locationOrLabel: 'Makkah & Madinah',
+    title: 'Kenyamanan Perjalanan Sepanjang Rute',
+    description:
+      'Koordinasi penjadwalan langsung melalui H. Ashraf B via WhatsApp.',
+    imageUrl: '/assets/aistudio/IMG-20261204-WA0123_24f2494e.jpg',
+    alt: 'Toyota Hiace di rute perjalanan Tanah Suci',
+    order: 9,
+  },
+  {
+    id: 'taxi-hiace-masjid',
+    section: 'transportasi',
+    locationOrLabel: 'Layanan Ziarah',
+    title: 'Akses Mudah Menuju Lokasi Ziarah',
+    description:
+      'Pengantaran fleksibel mengikuti jadwal dan kebutuhan ibadah jamaah.',
+    imageUrl: '/assets/aistudio/IMG-20261204-WA0121_aff1f711.jpg',
+    alt: 'Toyota Hiace dekat kawasan masjid dan kurma',
+    order: 10,
+  },
+  {
+    id: 'taxi-hiace-armada-siaga',
+    section: 'transportasi',
+    locationOrLabel: 'Siap 24 Jam',
+    title: 'Armada Siaga Antar-Jemput Jamaah',
+    description:
+      'Siap melayani pemesanan mendadak maupun terjadwal selama di Tanah Suci.',
+    imageUrl: '/assets/aistudio/IMG-20261204-WA0122_161e6c5e.jpg',
+    alt: 'Toyota Hiace siaga melayani jamaah umroh',
+    order: 11,
   },
 ];
 

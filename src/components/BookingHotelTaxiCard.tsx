@@ -5,39 +5,38 @@ import {
   CheckCircle2,
   MessageCircle,
   UserCheck,
-  Phone,
   ChevronLeft,
   ChevronRight,
-  Images,
   ZoomIn,
   X,
 } from 'lucide-react';
 import { useCms } from '../context/CmsContext';
+import { CmsMediaItem } from '../data/defaultCmsContent';
 
-interface BookingHotelTaxiCardProps {
-  compact?: boolean;
+interface MediaCategorySliderProps {
+  title: string;
+  subtitle?: string;
+  icon: React.ReactNode;
+  items: CmsMediaItem[];
+  emptyText: string;
+  onSelectSlide: (itemIndex: number) => void;
 }
 
-export const BookingHotelTaxiCard: React.FC<BookingHotelTaxiCardProps> = ({
-  compact = false,
+const MediaCategorySlider: React.FC<MediaCategorySliderProps> = ({
+  title,
+  subtitle,
+  icon,
+  items,
+  emptyText,
+  onSelectSlide,
 }) => {
-  const { siteConfig, hotelTaxiSliderMedia } = useCms();
   const sliderRef = useRef<HTMLDivElement | null>(null);
-  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-
-  const waHref = `https://wa.me/${siteConfig.hotelTaxiWhatsappNumber}`;
-  const servicePoints = (siteConfig.hotelTaxiServices || '')
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean);
-
-  const slides = hotelTaxiSliderMedia;
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const scrollToSlide = (index: number) => {
     const container = sliderRef.current;
-    if (!container || slides.length === 0) return;
-    const bounded = Math.max(0, Math.min(slides.length - 1, index));
+    if (!container || items.length === 0) return;
+    const bounded = Math.max(0, Math.min(items.length - 1, index));
     const targetCard = container.children[bounded] as HTMLElement | undefined;
     if (targetCard) {
       container.scrollTo({
@@ -45,12 +44,12 @@ export const BookingHotelTaxiCard: React.FC<BookingHotelTaxiCardProps> = ({
         behavior: 'smooth',
       });
     }
-    setActiveSlideIndex(bounded);
+    setActiveIndex(bounded);
   };
 
   const handleTrackScroll = () => {
     const container = sliderRef.current;
-    if (!container || slides.length === 0) return;
+    if (!container || items.length === 0) return;
     const children = Array.from(container.children) as HTMLElement[];
     const currentLeft = container.scrollLeft;
     let closestIdx = 0;
@@ -62,332 +61,310 @@ export const BookingHotelTaxiCard: React.FC<BookingHotelTaxiCardProps> = ({
         closestIdx = idx;
       }
     });
-    setActiveSlideIndex(closestIdx);
+    setActiveIndex(closestIdx);
   };
 
-  if (compact) {
-    return (
-      <div className="bg-gradient-to-br from-[#063B2C] to-[#04281E] text-white rounded-3xl p-7 sm:p-8 border border-[#C8A96A]/45 shadow-md space-y-5">
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#DFC793] mb-1.5">
-            <Building2 className="w-3.5 h-3.5" />
-            <span>Makkah &amp; Madinah</span>
+          <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#DFC793]">
+            {icon}
+            <span>{title}</span>
           </div>
-          <h4 className="font-serif-luxury text-xl sm:text-2xl font-bold text-white leading-snug">
-            {siteConfig.hotelTaxiTitle}
-          </h4>
+          {subtitle && (
+            <p className="text-xs text-[#D4DFDA] mt-1 font-light">{subtitle}</p>
+          )}
         </div>
 
-        <div className="bg-[#04281E]/75 rounded-2xl p-4 border border-[#C8A96A]/30 space-y-2 text-xs">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[#C2D1CA] flex items-center gap-1.5">
-              <UserCheck className="w-3.5 h-3.5 text-[#DFC793]" />
-              <span>Contact Person</span>
-            </span>
-            <strong className="text-white">{siteConfig.hotelTaxiContactName}</strong>
-          </div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[#C2D1CA] flex items-center gap-1.5">
-              <Phone className="w-3.5 h-3.5 text-[#DFC793]" />
-              <span>WhatsApp</span>
-            </span>
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-[#DFC793] hover:underline tabular-nums"
+        {items.length > 1 && (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => scrollToSlide(activeIndex - 1)}
+              disabled={activeIndex <= 0}
+              aria-label={`Foto ${title} sebelumnya`}
+              className="w-9 h-9 rounded-full bg-[#181816] border border-[#C8A96A]/60 text-[#DFC793] flex items-center justify-center hover:bg-[#262520] disabled:opacity-40 transition-all"
             >
-              {siteConfig.hotelTaxiWhatsappDisplay}
-            </a>
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSlide(activeIndex + 1)}
+              disabled={activeIndex >= items.length - 1}
+              aria-label={`Foto ${title} berikutnya`}
+              className="w-9 h-9 rounded-full bg-[#181816] border border-[#C8A96A]/60 text-[#DFC793] flex items-center justify-center hover:bg-[#262520] disabled:opacity-40 transition-all"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
           </div>
-        </div>
-
-        <div className="space-y-2 text-xs text-[#E4ECE8]">
-          <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#DFC793] block">
-            Melayani:
-          </span>
-          {servicePoints.map((pt, idx) => (
-            <div key={idx} className="flex items-start gap-2">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981] shrink-0 mt-0.5" />
-              <span>{pt}</span>
-            </div>
-          ))}
-        </div>
-
-        <p className="text-[11px] text-[#D4DFDA] leading-relaxed font-light">
-          {siteConfig.hotelTaxiNote}
-        </p>
-
-        <a
-          href={waHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-[#059669] to-[#10B981] hover:brightness-110 text-white border border-[#C8A96A]/50 font-bold text-xs uppercase tracking-widest rounded-full transition-all shadow-sm"
-        >
-          <MessageCircle className="w-4 h-4 text-[#DFC793]" />
-          <span>CHAT WHATSAPP SEKARANG</span>
-        </a>
+        )}
       </div>
-    );
-  }
+
+      {items.length > 0 ? (
+        <>
+          <div
+            ref={sliderRef}
+            onScroll={handleTrackScroll}
+            className="flex gap-2.5 sm:gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {items.map((slide, idx) => (
+              <button
+                key={slide.id}
+                type="button"
+                onClick={() => onSelectSlide(idx)}
+                className="shrink-0 w-[calc((100%-20px)/3)] min-w-[104px] sm:w-[calc((100%-32px)/3)] snap-start bg-[#161614] rounded-2xl overflow-hidden border border-[#C8A96A]/45 hover:border-[#DFC793] transition-all text-left group shadow-sm focus:outline-none focus:ring-2 focus:ring-[#DFC793]"
+              >
+                <div className="aspect-[4/3] w-full overflow-hidden relative bg-[#181816]">
+                  <img
+                    src={slide.imageUrl}
+                    alt={slide.alt || slide.title}
+                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0E0E0E]/85 via-transparent to-transparent" />
+                  {slide.locationOrLabel && (
+                    <span className="hidden sm:inline-block absolute bottom-2.5 left-3 px-2.5 py-0.5 rounded-full bg-[#0E0E0E]/85 border border-[#C8A96A]/55 text-[10px] font-bold uppercase tracking-wider text-[#DFC793] max-w-[85%] truncate">
+                      {slide.locationOrLabel}
+                    </span>
+                  )}
+                  <div className="absolute top-2 right-2 sm:top-3 sm:right-3 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/50 border border-[#DFC793]/45 text-[#DFC793] flex items-center justify-center opacity-85 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                    <ZoomIn className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  </div>
+                </div>
+
+                <div className="p-2.5 sm:p-4 space-y-1">
+                  <h4 className="font-serif-luxury text-xs sm:text-base lg:text-lg font-bold text-white leading-snug line-clamp-1">
+                    {slide.title}
+                  </h4>
+                  {slide.description && (
+                    <p className="hidden sm:line-clamp-2 text-xs text-[#D4DFDA] leading-relaxed font-light">
+                      {slide.description}
+                    </p>
+                  )}
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {items.length > 3 && (
+            <div className="flex items-center justify-center gap-1.5 pt-1">
+              {items.map((s, idx) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => scrollToSlide(idx)}
+                  aria-label={`Lihat foto ${idx + 1}: ${s.title}`}
+                  className={`h-1.5 sm:h-2 rounded-full transition-all ${
+                    activeIndex === idx
+                      ? 'w-5 sm:w-6 bg-[#DFC793]'
+                      : 'w-1.5 sm:w-2 bg-white/30 hover:bg-white/55'
+                  }`}
+                />
+              ))}
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="rounded-2xl border border-dashed border-[#C8A96A]/50 bg-[#161616] p-6 text-center text-xs text-[#CCCCCC]">
+          {emptyText}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export const BookingHotelTaxiCard: React.FC = () => {
+  const { siteConfig, hotelTaxiSliderMedia, hotelMedia, transportasiMedia } = useCms();
+  const [lightboxState, setLightboxState] = useState<{
+    items: CmsMediaItem[];
+    index: number;
+  } | null>(null);
+
+  const waHref = `https://wa.me/${siteConfig.hotelTaxiWhatsappNumber}`;
+  const servicePoints = (siteConfig.hotelTaxiServices || '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const hotelSlides = hotelMedia;
+  const taxiSlides = [...transportasiMedia, ...hotelTaxiSliderMedia];
 
   const activeLightbox =
-    lightboxIndex !== null && slides[lightboxIndex] ? slides[lightboxIndex] : null;
+    lightboxState && lightboxState.items[lightboxState.index]
+      ? lightboxState.items[lightboxState.index]
+      : null;
 
   return (
     <>
-      <div className="bg-gradient-to-br from-[#063B2C] via-[#053527] to-[#04281E] text-white rounded-3xl p-6 sm:p-11 border border-[#C8A96A]/50 shadow-lg">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          {/* Left Details */}
-          <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#DFC793]">
-              <Building2 className="w-4 h-4" />
-              <Car className="w-4 h-4" />
-              <span>Layanan Tanah Suci · Makkah – Madinah</span>
-            </div>
-
-            <h3 className="font-serif-luxury text-2xl sm:text-4xl font-bold text-white leading-tight">
-              {siteConfig.hotelTaxiTitle}
-            </h3>
-
-            <div className="flex flex-wrap gap-3 pt-1">
-              <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#04281E]/80 border border-[#C8A96A]/35 text-xs">
-                <UserCheck className="w-4 h-4 text-[#DFC793] shrink-0" />
-                <div>
-                  <span className="text-[#C2D1CA] block text-[10px] uppercase tracking-wider">
-                    Contact Person
-                  </span>
-                  <strong className="text-white text-sm">{siteConfig.hotelTaxiContactName}</strong>
-                </div>
-              </div>
-
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#04281E]/80 hover:bg-[#04281E] border border-[#C8A96A]/35 text-xs transition-colors"
-              >
-                <Phone className="w-4 h-4 text-[#DFC793] shrink-0" />
-                <div>
-                  <span className="text-[#C2D1CA] block text-[10px] uppercase tracking-wider">
-                    WhatsApp
-                  </span>
-                  <strong className="text-[#DFC793] text-sm tabular-nums">
-                    {siteConfig.hotelTaxiWhatsappDisplay}
-                  </strong>
-                </div>
-              </a>
-            </div>
-
-            <div className="pt-2">
-              <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#DFC793] block mb-3">
-                Melayani:
-              </span>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-xs sm:text-sm text-[#FAF8F3]/95">
-                {servicePoints.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+      <div className="bg-gradient-to-br from-[#141414] via-[#101010] to-[#0A0A0A] text-white rounded-3xl p-6 sm:p-11 border border-[#C8A96A]/50 shadow-lg">
+        <div className="space-y-5">
+          <div className="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#DFC793]">
+            <Building2 className="w-4 h-4" />
+            <Car className="w-4 h-4" />
+            <span>Layanan Tanah Suci · Makkah – Madinah</span>
           </div>
 
-          {/* Right Consultation & Direct WhatsApp Box */}
-          <div className="lg:col-span-5 bg-[#FAF8F3] text-[#14221D] rounded-2xl p-6 sm:p-8 border border-[#C8A96A]/55 shadow-md space-y-5">
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9E7F43] block mb-1.5">
-                Konsultasi dan Pemesanan
-              </span>
-              <p className="text-xs sm:text-sm text-[#394A43] leading-relaxed">
-                {siteConfig.hotelTaxiNote}
-              </p>
-            </div>
+          <h3 className="font-serif-luxury text-2xl sm:text-4xl font-bold text-white leading-tight">
+            {siteConfig.hotelTaxiTitle}
+          </h3>
 
-            <div className="p-3.5 rounded-xl bg-white border border-[#E5DEC9] text-xs flex items-center justify-between gap-3">
-              <span className="text-[#5C6F67] font-medium">{siteConfig.hotelTaxiContactName}</span>
-              <span className="font-bold text-[#063B2C] tabular-nums">
-                {siteConfig.hotelTaxiWhatsappDisplay}
-              </span>
-            </div>
-
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 bg-gradient-to-r from-[#065F46] to-[#059669] hover:brightness-110 active:scale-99 text-white border border-[#C8A96A]/50 font-bold text-xs uppercase tracking-widest rounded-full transition-all shadow-md"
-            >
-              <MessageCircle className="w-4 h-4 text-[#DFC793]" />
-              <span>CHAT WHATSAPP SEKARANG</span>
-            </a>
+          <div className="pt-1">
+            <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#DFC793] block mb-3">
+              Melayani:
+            </span>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2.5 text-xs sm:text-sm text-white/90">
+              {servicePoints.map((item, idx) => (
+                <li key={idx} className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#DFC793] shrink-0 mt-0.5" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
-        {/* Premium Horizontal Swipeable Slider (Real Admin-Uploaded Photos) */}
-        <div className="mt-9 pt-8 border-t border-[#C8A96A]/35">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-            <div>
-              <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#DFC793]">
-                <Images className="w-4 h-4" />
-                <span>Galeri Slider Layanan Hotel &amp; Taxi</span>
-              </div>
-              <p className="text-xs text-[#D4DFDA] mt-1 font-light">
-                {slides.length > 0
-                  ? 'Geser ke kanan atau kiri pada layar HP untuk melihat foto dokumentasi asli.'
-                  : 'Dokumentasi foto asli hotel dan transportasi jamaah di Tanah Suci.'}
-              </p>
-            </div>
+        <div className="mt-9 pt-8 border-t border-[#C8A96A]/35 space-y-9">
+          <MediaCategorySlider
+            title="HOTEL MAKKAH & MADINAH"
+            icon={<Building2 className="w-4 h-4" />}
+            items={hotelSlides}
+            emptyText="Dokumentasi hotel sedang diperbarui."
+            onSelectSlide={(index) => setLightboxState({ items: hotelSlides, index })}
+          />
 
-            {slides.length > 1 && (
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => scrollToSlide(activeSlideIndex - 1)}
-                  disabled={activeSlideIndex <= 0}
-                  aria-label="Geser foto sebelumnya"
-                  className="w-9 h-9 rounded-full bg-[#04281E] border border-[#C8A96A]/60 text-[#DFC793] flex items-center justify-center hover:bg-[#064E3B] disabled:opacity-40 transition-all"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollToSlide(activeSlideIndex + 1)}
-                  disabled={activeSlideIndex >= slides.length - 1}
-                  aria-label="Geser foto berikutnya"
-                  className="w-9 h-9 rounded-full bg-[#04281E] border border-[#C8A96A]/60 text-[#DFC793] flex items-center justify-center hover:bg-[#064E3B] disabled:opacity-40 transition-all"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            )}
+          <div className="pt-6 border-t border-[#C8A96A]/20">
+            <MediaCategorySlider
+              title="TAXI & TRANSPORTASI"
+              icon={<Car className="w-4 h-4" />}
+              items={taxiSlides}
+              emptyText="Dokumentasi armada transportasi sedang diperbarui."
+              onSelectSlide={(index) => setLightboxState({ items: taxiSlides, index })}
+            />
           </div>
 
-          {slides.length > 0 ? (
-            <>
-              <div
-                ref={sliderRef}
-                onScroll={handleTrackScroll}
-                className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-2 touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-              >
-                {slides.map((slide, idx) => (
-                  <button
-                    key={slide.id}
-                    type="button"
-                    onClick={() => setLightboxIndex(idx)}
-                    className="shrink-0 w-[85%] sm:w-[48%] lg:w-[calc(33.333%-0.68rem)] snap-start bg-[#04281E]/95 rounded-2xl overflow-hidden border border-[#C8A96A]/45 hover:border-[#DFC793] transition-all text-left group shadow-sm focus:outline-none focus:ring-2 focus:ring-[#DFC793]"
-                  >
-                    <div className="aspect-[16/10] w-full overflow-hidden relative bg-[#031F17]">
-                      <img
-                        src={slide.imageUrl}
-                        alt={slide.alt || slide.title}
-                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#04281E]/85 via-transparent to-transparent" />
-                      {slide.locationOrLabel && (
-                        <span className="absolute bottom-2.5 left-3.5 px-2.5 py-1 rounded-full bg-[#04281E]/85 border border-[#C8A96A]/55 text-[10px] font-bold uppercase tracking-wider text-[#DFC793]">
-                          {slide.locationOrLabel}
-                        </span>
-                      )}
-                      <div className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/45 border border-[#DFC793]/45 text-[#DFC793] flex items-center justify-center opacity-85 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                        <ZoomIn className="w-4 h-4" />
-                      </div>
-                    </div>
-
-                    <div className="p-4 space-y-1.5">
-                      <h4 className="font-serif-luxury text-base sm:text-lg font-bold text-white leading-snug line-clamp-1">
-                        {slide.title}
-                      </h4>
-                      {slide.description && (
-                        <p className="text-xs text-[#D4DFDA] leading-relaxed line-clamp-2 font-light">
-                          {slide.description}
-                        </p>
-                      )}
-                    </div>
-                  </button>
-                ))}
-              </div>
-
-              {slides.length > 1 && (
-                <div className="flex items-center justify-center gap-1.5 mt-4">
-                  {slides.map((s, idx) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => scrollToSlide(idx)}
-                      aria-label={`Lihat foto ${idx + 1}`}
-                      className={`h-2 rounded-full transition-all ${
-                        activeSlideIndex === idx
-                          ? 'w-6 bg-[#DFC793]'
-                          : 'w-2 bg-white/30 hover:bg-white/55'
-                      }`}
+          {/* Dedicated H ASHRAF B Profile Card Below Taxi Slider */}
+          <div className="pt-6 border-t border-[#C8A96A]/30">
+            <div className="bg-gradient-to-br from-[#0D0D0D] via-[#151515] to-[#0A0A0A] rounded-3xl p-5 sm:p-8 border border-[#C8A96A]/65 shadow-lg">
+              <div className="flex flex-col sm:flex-row items-center sm:items-stretch gap-6 sm:gap-8">
+                {/* Rectangular Rounded Photo Box */}
+                <div className="w-48 sm:w-52 aspect-[3/4] rounded-2xl overflow-hidden border-2 border-[#C8A96A]/75 bg-[#191919] shrink-0 shadow-md flex items-center justify-center relative">
+                  {siteConfig.partnerProfileImageUrl ? (
+                    <img
+                      src={siteConfig.partnerProfileImageUrl}
+                      alt={siteConfig.hotelTaxiContactName || 'H ASHRAF B'}
+                      className="w-full h-full object-cover object-top"
+                      loading="lazy"
+                      decoding="async"
                     />
-                  ))}
+                  ) : (
+                    <div className="flex flex-col items-center justify-center text-center p-5 space-y-3">
+                      <div className="w-16 h-16 rounded-2xl bg-[#0D0D0D] border border-[#C8A96A]/75 flex items-center justify-center text-[#DFC793]">
+                        <UserCheck className="w-8 h-8" />
+                      </div>
+                      <span className="font-serif-luxury text-lg font-bold tracking-wider text-white">
+                        {siteConfig.hotelTaxiContactName || 'H ASHRAF B'}
+                      </span>
+                    </div>
+                  )}
                 </div>
-              )}
-            </>
-          ) : (
-            <div className="rounded-2xl border border-dashed border-[#C8A96A]/55 bg-[#04281E]/60 p-6 sm:p-8 text-center space-y-2">
-              <div className="inline-flex items-center justify-center gap-2 w-12 h-12 rounded-2xl bg-[#063B2C] border border-[#C8A96A]/45 text-[#DFC793] mx-auto mb-1">
-                <Building2 className="w-5 h-5" />
-                <Car className="w-5 h-5" />
+
+                {/* Partner Name, Description & Direct WhatsApp CTA */}
+                <div className="flex-1 flex flex-col justify-center text-center sm:text-left space-y-4">
+                  <div className="space-y-1.5">
+                    <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#DFC793]">
+                      <Building2 className="w-3.5 h-3.5" />
+                      <span>Profil Mitra Resmi</span>
+                    </span>
+                    <h4 className="font-serif-luxury text-2xl sm:text-3xl font-bold tracking-wide text-white">
+                      {siteConfig.hotelTaxiContactName || 'H ASHRAF B'}
+                    </h4>
+                    <p className="text-sm sm:text-base text-[#E5E0D5] font-light leading-relaxed">
+                      {siteConfig.hotelTaxiNote || 'Mitra Booking Hotel & Taxi Makkah – Madinah'}
+                    </p>
+                  </div>
+
+                  <div className="pt-2 flex justify-center sm:justify-start">
+                    <a
+                      href={waHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 bg-gradient-to-r from-[#C8A96A] to-[#A68546] hover:brightness-110 active:scale-99 text-[#0D0D0D] border border-[#DFC793] font-bold text-xs uppercase tracking-widest rounded-full transition-all shadow-md"
+                    >
+                      <MessageCircle className="w-4 h-4 text-[#0D0D0D]" />
+                      <span>
+                        WhatsApp {siteConfig.hotelTaxiWhatsappDisplay || '+966 56 774 4379'}
+                      </span>
+                    </a>
+                  </div>
+                </div>
               </div>
-              <p className="font-serif-luxury text-lg font-bold text-white">
-                Foto Slider Hotel &amp; Taxi Asli
-              </p>
-              <p className="text-xs text-[#D4DFDA] max-w-lg mx-auto leading-relaxed font-light">
-                Belum ada foto slider yang diunggah. Admin dapat mengunggah, memberi judul serta deskripsi, dan mengatur urutan foto asli melalui tombol <strong className="text-[#DFC793]">ADMIN</strong> di pojok kanan atas.
-              </p>
             </div>
-          )}
+          </div>
         </div>
       </div>
 
       {/* Lightbox Modal for Enlarged Slide Preview */}
-      {activeLightbox && (
+      {activeLightbox && lightboxState && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xs"
-          onClick={() => setLightboxIndex(null)}
+          onClick={() => setLightboxState(null)}
         >
           <div
-            className="bg-[#04281E] rounded-3xl max-w-4xl w-full overflow-hidden relative shadow-2xl border border-[#C8A96A]/55"
+            className="bg-white rounded-3xl max-w-4xl w-full overflow-hidden relative shadow-2xl border border-[#C8A96A]/55"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
-              onClick={() => setLightboxIndex(null)}
+              onClick={() => setLightboxState(null)}
               aria-label="Tutup pratinjau foto"
-              className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/55 text-white hover:text-[#DFC793] transition-colors"
+              className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/70 text-white hover:text-[#DFC793] transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <div className="aspect-[16/10] w-full bg-[#031F17] relative flex items-center justify-center">
+            <div className="aspect-[16/10] w-full bg-[#0D0D0D] relative flex items-center justify-center">
               <img
                 src={activeLightbox.imageUrl}
                 alt={activeLightbox.alt || activeLightbox.title}
                 className="w-full h-full object-contain"
               />
 
-              {slides.length > 1 && lightboxIndex !== null && (
+              {lightboxState.items.length > 1 && (
                 <>
                   <button
                     type="button"
                     onClick={() =>
-                      setLightboxIndex((lightboxIndex - 1 + slides.length) % slides.length)
+                      setLightboxState((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              index:
+                                (prev.index - 1 + prev.items.length) % prev.items.length,
+                            }
+                          : null
+                      )
                     }
                     aria-label="Foto sebelumnya"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/55 text-white hover:text-[#DFC793]"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/70 text-white hover:text-[#DFC793]"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
                   <button
                     type="button"
-                    onClick={() => setLightboxIndex((lightboxIndex + 1) % slides.length)}
+                    onClick={() =>
+                      setLightboxState((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              index: (prev.index + 1) % prev.items.length,
+                            }
+                          : null
+                      )
+                    }
                     aria-label="Foto berikutnya"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/55 text-white hover:text-[#DFC793]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/70 text-white hover:text-[#DFC793]"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
@@ -395,31 +372,22 @@ export const BookingHotelTaxiCard: React.FC<BookingHotelTaxiCardProps> = ({
               )}
             </div>
 
-            <div className="p-5 sm:p-6 bg-[#063B2C] text-white border-t border-[#C8A96A]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-5 sm:p-6 bg-white text-[#111111] border-t border-[#E5E5E5]">
               <div className="space-y-1">
                 {activeLightbox.locationOrLabel && (
-                  <span className="text-[11px] uppercase tracking-[0.18em] text-[#DFC793] font-semibold block">
+                  <span className="text-[11px] uppercase tracking-[0.18em] text-[#9E7F43] font-semibold block">
                     {activeLightbox.locationOrLabel}
                   </span>
                 )}
-                <h4 className="font-serif-luxury text-xl font-bold text-white">
+                <h4 className="font-serif-luxury text-xl font-bold text-[#0D0D0D]">
                   {activeLightbox.title}
                 </h4>
                 {activeLightbox.description && (
-                  <p className="text-xs sm:text-sm text-[#D4DFDA] font-light leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#555555] font-light leading-relaxed">
                     {activeLightbox.description}
                   </p>
                 )}
               </div>
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#059669] to-[#10B981] text-white border border-[#C8A96A]/50 text-xs font-bold uppercase tracking-wider rounded-full whitespace-nowrap shrink-0"
-              >
-                <MessageCircle className="w-3.5 h-3.5 text-[#DFC793]" />
-                <span>Chat WhatsApp</span>
-              </a>
             </div>
           </div>
         </div>

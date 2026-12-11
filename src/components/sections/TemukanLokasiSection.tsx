@@ -238,38 +238,38 @@ export const TemukanLokasiSection: React.FC<TemukanLokasiSectionProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#065F46] block mb-2.5 font-sans">
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#9E7F43] block mb-2.5 font-sans">
             Peta Interaktif Konsultasi Tatap Muka
           </span>
           <h2
             id="temukan-lokasi-heading"
-            className="font-serif-luxury text-3xl sm:text-5xl text-[#063B2C] font-bold tracking-wide uppercase mb-4"
+            className="font-serif-luxury text-3xl sm:text-5xl text-[#0E0E0E] font-bold tracking-wide uppercase mb-4"
           >
             TEMUKAN LOKASI KAMI
           </h2>
-          <p className="text-sm sm:text-base text-[#44564F] leading-relaxed font-light">
-            Kunjungi titik temu konsultasi Umroh &amp; Haji bersama <strong className="text-[#063B2C]">{siteConfig.ownerName}</strong> di{' '}
-            <strong className="text-[#063B2C]">{siteConfig.addressName}</strong>. Gunakan
+          <p className="text-sm sm:text-base text-[#4A463E] leading-relaxed font-light">
+            Kunjungi titik temu konsultasi Umroh &amp; Haji bersama <strong className="text-[#0E0E0E]">{siteConfig.ownerName}</strong> di{' '}
+            <strong className="text-[#0E0E0E]">{siteConfig.addressName}</strong>. Gunakan
             peta interaktif di bawah ini untuk melihat lokasi secara langsung atau memulai navigasi.
           </p>
         </div>
 
         {/* Interactive Map Card */}
-        <div className="bg-white rounded-3xl border border-[#C8A96A]/40 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-3xl border border-[#C8A96A]/45 shadow-sm overflow-hidden">
           {/* Top Location Bar & CTA Buttons */}
-          <div className="p-6 sm:p-7 bg-[#FAF8F3] text-[#14221D] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 border-b border-[#C8A96A]/30">
+          <div className="p-6 sm:p-7 bg-[#FAF8F3] text-[#141414] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 border-b border-[#C8A96A]/35">
             <div className="flex items-start gap-3.5">
-              <div className="w-11 h-11 rounded-full bg-[#064E3B] border border-[#C8A96A]/60 text-[#DFC793] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+              <div className="w-11 h-11 rounded-full bg-[#0E0E0E] border border-[#C8A96A]/70 text-[#DFC793] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
                 <MapPin className="w-5 h-5" />
               </div>
               <div>
                 <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9E7F43] block">
                   Lokasi Pertemuan &amp; Konsultasi
                 </span>
-                <h3 className="font-serif-luxury text-xl sm:text-2xl font-bold text-[#063B2C] mt-0.5">
+                <h3 className="font-serif-luxury text-xl sm:text-2xl font-bold text-[#0E0E0E] mt-0.5">
                   {siteConfig.addressName}
                 </h3>
-                <p className="text-xs sm:text-sm text-[#44564F] mt-1 font-light">
+                <p className="text-xs sm:text-sm text-[#4A463E] mt-1 font-light">
                   {resolvedPlace?.formattedAddress || siteConfig.addressDetail}
                 </p>
               </div>
@@ -280,7 +280,7 @@ export const TemukanLokasiSection: React.FC<TemukanLokasiSectionProps> = ({
                 href={siteConfig.mapsShareUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border border-[#C8A96A] text-[#9E7F43] hover:bg-[#FAF8F3] hover:text-[#063B2C] text-xs font-bold uppercase tracking-wider transition-colors text-center bg-white"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full border border-[#C8A96A] text-[#9E7F43] hover:bg-[#FAF8F3] hover:text-[#0E0E0E] text-xs font-bold uppercase tracking-wider transition-colors text-center bg-white"
               >
                 <ExternalLink className="w-4 h-4 shrink-0" />
                 <span>LIHAT LOKASI DI GOOGLE MAPS</span>
@@ -290,7 +290,7 @@ export const TemukanLokasiSection: React.FC<TemukanLokasiSectionProps> = ({
                 href={directionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#065F46] to-[#059669] hover:brightness-110 text-white border border-[#C8A96A]/45 text-xs font-bold uppercase tracking-wider transition-all shadow-2xs text-center"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#0E0E0E] hover:bg-[#1E1D19] text-white border border-[#C8A96A] text-xs font-bold uppercase tracking-wider transition-all shadow-2xs text-center"
               >
                 <Navigation className="w-4 h-4 shrink-0 text-[#DFC793]" />
                 <span>PETUNJUK ARAH</span>

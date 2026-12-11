@@ -32,7 +32,7 @@ export const ScrollToTop: React.FC = () => {
     <button
       onClick={scrollToTop}
       aria-label="Kembali ke atas"
-      className="fixed bottom-5 left-5 z-40 w-11 h-11 bg-[#FAF8F3]/95 hover:bg-white text-[#064E3B] hover:text-[#9E7F43] rounded-full flex items-center justify-center shadow-lg border border-[#C8A96A]/50 backdrop-blur-xs transition-all hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#C8A96A]"
+      className="fixed bottom-5 left-5 z-40 w-11 h-11 bg-white/95 hover:bg-white text-[#0D0D0D] hover:text-[#9E7F43] rounded-full flex items-center justify-center shadow-lg border border-[#E5E5E5] backdrop-blur-xs transition-all hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#C8A96A]"
     >
       <ChevronUp className="w-5 h-5" />
     </button>

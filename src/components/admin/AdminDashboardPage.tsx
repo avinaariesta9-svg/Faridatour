@@ -19,8 +19,13 @@ import {
   Database,
   ArrowUp,
   ArrowDown,
+  X,
+  Building2,
+  Car,
+  UserCheck,
 } from 'lucide-react';
 import { useCms } from '../../context/CmsContext';
+import { AdminLoginPage } from './AdminLoginModal';
 import {
   SiteConfigData,
   CmsServiceItem,
@@ -32,14 +37,12 @@ import { ArticleItem } from '../../data/articles';
 
 interface AdminDashboardPageProps {
   onBackHome: () => void;
-  onOpenLoginModal: () => void;
 }
 
 type AdminTab = 'teks' | 'kontak' | 'layanan' | 'artikel' | 'galeri' | 'keamanan';
 
 export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   onBackHome,
-  onOpenLoginModal,
 }) => {
   const {
     siteConfig,
@@ -54,7 +57,10 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     hasFirestoreArticles,
     hasFirestoreBaitullahMedia,
     hasFirestoreHeroSlider,
+    hasFirestoreHotelMedia,
+    hasFirestoreTransportasiMedia,
     authReady,
+    authCheckingAdmin,
     currentUser,
     isAdmin,
     isBootstrappedAdmin,
@@ -66,6 +72,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     saveArticleItem,
     deleteArticleItem,
     saveMediaItem,
+    saveMediaItemsBatch,
     swapMediaOrder,
     deleteMediaItem,
     uploadImageToStorage,
@@ -89,9 +96,26 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   const [articleOrder, setArticleOrder] = useState(1);
   const [articleKeyPointsText, setArticleKeyPointsText] = useState('');
 
-  // Media Editor state
-  const [mediaFilter, setMediaFilter] = useState<CmsMediaSection>('hero_slider');
+  // Media Editor state (Foto Hotel terpisah, Foto Taxi terpisah, Galeri Utama)
+  const [mediaFilter, setMediaFilter] = useState<CmsMediaSection>('hotel');
   const [editingMedia, setEditingMedia] = useState<CmsMediaItem | null>(null);
+  const [pendingMediaFile, setPendingMediaFile] = useState<File | null>(null);
+  const [pendingMediaPreview, setPendingMediaPreview] = useState<string>('');
+  const [pendingLogoFile, setPendingLogoFile] = useState<File | null>(null);
+  const [pendingLogoPreview, setPendingLogoPreview] = useState<string>('');
+  const [queuedBatch, setQueuedBatch] = useState<
+    Array<{
+      key: string;
+      file: File;
+      previewUrl: string;
+      section: CmsMediaSection;
+      title: string;
+      locationOrLabel: string;
+      description: string;
+      order: number;
+    }>
+  >([]);
+  const [uploadProgressText, setUploadProgressText] = useState<string>('');
 
   // Security / Password state
   const [currentPw, setCurrentPw] = useState('');
@@ -104,6 +128,18 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     setConfigDraft(siteConfig);
   }, [siteConfig]);
 
+  useEffect(() => {
+    return () => {
+      if (pendingMediaPreview) URL.revokeObjectURL(pendingMediaPreview);
+    };
+  }, [pendingMediaPreview]);
+
+  useEffect(() => {
+    return () => {
+      if (pendingLogoPreview) URL.revokeObjectURL(pendingLogoPreview);
+    };
+  }, [pendingLogoPreview]);
+
   const showSuccess = (text: string) => {
     setStatusBanner({ type: 'success', text });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -115,46 +151,19 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  if (!authReady) {
+  if (!authReady || authCheckingAdmin) {
     return (
-      <div className="pt-32 pb-24 min-h-screen bg-[#FAF8F3] flex items-center justify-center">
-        <div className="w-10 h-10 rounded-full border-2 border-[#064E3B] border-t-transparent animate-spin" />
+      <div className="min-h-screen bg-[#F7F7F5] flex flex-col items-center justify-center gap-3 p-6 text-center">
+        <div className="w-10 h-10 rounded-full border-2 border-[#0D0D0D] border-t-transparent animate-spin" />
+        <span className="text-xs font-medium text-[#555555]">
+          Memeriksa sesi admin Firebase...
+        </span>
       </div>
     );
   }
 
   if (!isAdmin) {
-    return (
-      <div className="pt-32 pb-24 min-h-screen bg-[#FAF8F3] px-4 flex items-center justify-center">
-        <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-[#C8A96A]/50 shadow-sm text-center space-y-5">
-          <div className="w-14 h-14 rounded-full bg-[#064E3B]/10 text-[#064E3B] flex items-center justify-center mx-auto">
-            <ShieldCheck className="w-7 h-7" />
-          </div>
-          <h1 className="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#063B2C]">
-            Akses Khusus Admin CMS
-          </h1>
-          <p className="text-xs sm:text-sm text-[#44564F] leading-relaxed">
-            Seluruh fitur edit tulisan, unggah foto, dan publikasi konten hanya tersedia bagi admin yang telah terautentikasi dan terverifikasi Firebase.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-            <button
-              type="button"
-              onClick={onOpenLoginModal}
-              className="px-6 py-3 bg-gradient-to-r from-[#065F46] to-[#059669] text-white text-xs font-bold uppercase tracking-wider rounded-full shadow-sm hover:brightness-110"
-            >
-              Login Admin Sekarang
-            </button>
-            <button
-              type="button"
-              onClick={onBackHome}
-              className="px-6 py-3 border border-[#C8A96A]/60 text-[#063B2C] text-xs font-semibold rounded-full hover:bg-[#FAF8F3]"
-            >
-              Kembali ke Beranda
-            </button>
-          </div>
-        </div>
-      </div>
-    );
+    return <AdminLoginPage onBackHome={onBackHome} />;
   }
 
   const handleSaveConfig = async (e: React.FormEvent) => {
@@ -162,7 +171,18 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     setBusy(true);
     setStatusBanner(null);
     try {
-      await saveSiteConfig(configDraft);
+      let nextDraft = { ...configDraft };
+      if (pendingLogoFile) {
+        const { imageUrl } = await uploadImageToStorage(pendingLogoFile, 'logo');
+        nextDraft = { ...nextDraft, logoUrl: imageUrl };
+        setConfigDraft(nextDraft);
+        setPendingLogoFile(null);
+        if (pendingLogoPreview) {
+          URL.revokeObjectURL(pendingLogoPreview);
+          setPendingLogoPreview('');
+        }
+      }
+      await saveSiteConfig(nextDraft);
       showSuccess('Perubahan berhasil disimpan dan langsung dipublikasikan ke website.');
     } catch (err) {
       showError(err);
@@ -184,6 +204,21 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       setConfigDraft(updated);
       await saveSiteConfig(updated);
       showSuccess('Gambar berhasil diunggah dan langsung dipublikasikan.');
+    } catch (err) {
+      showError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRemovePartnerPhoto = async () => {
+    setBusy(true);
+    setStatusBanner(null);
+    try {
+      const updated = { ...configDraft, partnerProfileImageUrl: '' };
+      setConfigDraft(updated);
+      await saveSiteConfig(updated);
+      showSuccess('Foto H ASHRAF B berhasil dihapus dan langsung diperbarui di website.');
     } catch (err) {
       showError(err);
     } finally {
@@ -302,7 +337,16 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     }
   };
 
+  const clearPendingMediaPreview = () => {
+    setPendingMediaFile(null);
+    if (pendingMediaPreview) {
+      URL.revokeObjectURL(pendingMediaPreview);
+      setPendingMediaPreview('');
+    }
+  };
+
   const startNewMedia = (section: CmsMediaSection) => {
+    clearPendingMediaPreview();
     const existingList =
       section === 'hero_slider'
         ? heroSliderMedia
@@ -324,10 +368,10 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           : section === 'hotel_taxi_slider'
           ? 'Hotel & Transportasi Tanah Suci'
           : section === 'hotel'
-          ? 'Dokumentasi Hotel'
+          ? 'Hotel Makkah & Madinah'
           : section === 'transportasi'
-          ? 'Dokumentasi Transportasi'
-          : 'Tanah Suci',
+          ? 'Taxi & Transportasi'
+          : 'Galeri Baitullah',
       imageUrl: '',
       alt: '',
       storagePath: '',
@@ -335,24 +379,182 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     });
   };
 
-  const handleUploadMediaFile = async (file: File) => {
-    if (!editingMedia) return;
+  const isSupportedImageFile = (file: File): boolean => {
+    const allowedMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    const mimeLower = (file.type || '').toLowerCase();
+    const hasAllowedExt = /\.(jpe?g|png|webp)$/i.test(file.name);
+    return (mimeLower ? allowedMimes.includes(mimeLower) : hasAllowedExt) || hasAllowedExt;
+  };
+
+  const clearQueuedBatch = () => {
+    setQueuedBatch((prev) => {
+      prev.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+      return [];
+    });
+    setUploadProgressText('');
+  };
+
+  const handlePickMultipleFiles = (
+    fileList: FileList | null,
+    targetSection: CmsMediaSection
+  ) => {
+    if (!fileList || fileList.length === 0) return;
+    setStatusBanner(null);
+    setEditingMedia(null);
+    clearPendingMediaPreview();
+    setMediaFilter(targetSection);
+
+    const existingList =
+      targetSection === 'hero_slider'
+        ? heroSliderMedia
+        : targetSection === 'hotel_taxi_slider'
+        ? hotelTaxiSliderMedia
+        : targetSection === 'galeri_baitullah'
+        ? baitullahMedia
+        : targetSection === 'hotel'
+        ? hotelMedia
+        : transportasiMedia;
+
+    const existingInQueue = queuedBatch.filter((q) => q.section === targetSection).length;
+    const baseOrder = existingList.length + existingInQueue;
+    const defaultLabel =
+      targetSection === 'hotel'
+        ? 'Hotel Makkah & Madinah'
+        : targetSection === 'transportasi'
+        ? 'Taxi & Transportasi'
+        : targetSection === 'galeri_baitullah'
+        ? 'Galeri Baitullah'
+        : 'Hotel & Transportasi Tanah Suci';
+
+    const rejectedNames: string[] = [];
+    const accepted: typeof queuedBatch = [];
+
+    Array.from(fileList).forEach((file, idx) => {
+      if (!isSupportedImageFile(file)) {
+        rejectedNames.push(`${file.name} (format harus JPG, JPEG, PNG, atau WEBP)`);
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        rejectedNames.push(`${file.name} (ukuran melebihi 8 MB)`);
+        return;
+      }
+
+      const rawBaseName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+      const friendlyTitle =
+        rawBaseName && !/^img[\s_-]*\d+/i.test(rawBaseName)
+          ? rawBaseName.slice(0, 120)
+          : targetSection === 'hotel'
+          ? `Foto Hotel Tanah Suci #${baseOrder + accepted.length + 1}`
+          : targetSection === 'transportasi'
+          ? `Armada Taxi Tanah Suci #${baseOrder + accepted.length + 1}`
+          : `Dokumentasi #${baseOrder + accepted.length + 1}`;
+
+      accepted.push({
+        key: `${targetSection}-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+        file,
+        previewUrl: URL.createObjectURL(file),
+        section: targetSection,
+        title: friendlyTitle,
+        locationOrLabel: defaultLabel,
+        description: '',
+        order: baseOrder + accepted.length + 1,
+      });
+    });
+
+    if (accepted.length > 0) {
+      setQueuedBatch((prev) => {
+        const sameSection = prev.every((p) => p.section === targetSection);
+        if (!sameSection) {
+          prev.forEach((p) => URL.revokeObjectURL(p.previewUrl));
+          return accepted;
+        }
+        return [...prev, ...accepted];
+      });
+    }
+
+    if (rejectedNames.length > 0) {
+      showError(new Error(`Sebagian file tidak dapat dipilih: ${rejectedNames.join(', ')}`));
+    }
+  };
+
+  const handleRemoveQueuedPhoto = (key: string) => {
+    setQueuedBatch((prev) => {
+      const target = prev.find((item) => item.key === key);
+      if (target) URL.revokeObjectURL(target.previewUrl);
+      return prev.filter((item) => item.key !== key);
+    });
+  };
+
+  const handleSaveQueuedBatch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (queuedBatch.length === 0) return;
     setBusy(true);
     setStatusBanner(null);
+
     try {
-      const { imageUrl, storagePath } = await uploadImageToStorage(file, editingMedia.section);
-      setEditingMedia({
-        ...editingMedia,
-        imageUrl,
-        storagePath,
-        alt: editingMedia.alt || editingMedia.title || file.name,
-      });
-      showSuccess('Foto berhasil diunggah ke Firebase Storage. Klik Simpan untuk mempublikasikan.');
+      const uploadedItems: CmsMediaItem[] = [];
+      for (let i = 0; i < queuedBatch.length; i++) {
+        const entry = queuedBatch[i];
+        setUploadProgressText(`Mengunggah foto ${i + 1} dari ${queuedBatch.length}...`);
+        const { imageUrl, storagePath } = await uploadImageToStorage(entry.file, entry.section);
+        uploadedItems.push({
+          id: `${entry.section}-${Date.now()}-${i + 1}`,
+          section: entry.section,
+          title: entry.title.trim() || `Foto ${entry.section === 'hotel' ? 'Hotel' : 'Taxi'} #${entry.order}`,
+          locationOrLabel: entry.locationOrLabel.trim(),
+          description: entry.description.trim(),
+          imageUrl,
+          alt: entry.title.trim() || entry.file.name,
+          storagePath,
+          order: Number.isFinite(entry.order) ? entry.order : i + 1,
+        });
+      }
+
+      setUploadProgressText('Menyimpan data foto ke Firestore...');
+      await saveMediaItemsBatch(uploadedItems);
+      const sectionLabel =
+        queuedBatch[0]?.section === 'hotel'
+          ? 'Hotel'
+          : queuedBatch[0]?.section === 'transportasi'
+          ? 'Taxi'
+          : 'Galeri';
+      const savedCount = uploadedItems.length;
+      clearQueuedBatch();
+      showSuccess(
+        `${savedCount} foto ${sectionLabel} berhasil diunggah ke Firebase Storage, disimpan di Firestore, dan langsung tampil di slider website.`
+      );
     } catch (err) {
-      showError(err);
+      setUploadProgressText('');
+      showError(
+        new Error(
+          `Upload atau penyimpanan gagal: ${err instanceof Error ? err.message : String(err)}`
+        )
+      );
     } finally {
       setBusy(false);
     }
+  };
+
+  const handleSelectMediaFilePreview = (file: File) => {
+    if (!editingMedia) return;
+    if (!isSupportedImageFile(file)) {
+      showError(new Error('Format file tidak didukung. Gunakan JPG, JPEG, PNG, atau WEBP.'));
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      showError(new Error('Ukuran gambar maksimal 8 MB.'));
+      return;
+    }
+    if (pendingMediaPreview) {
+      URL.revokeObjectURL(pendingMediaPreview);
+    }
+    const localPreviewUrl = URL.createObjectURL(file);
+    setPendingMediaFile(file);
+    setPendingMediaPreview(localPreviewUrl);
+    setEditingMedia({
+      ...editingMedia,
+      alt: editingMedia.alt || editingMedia.title || file.name,
+    });
   };
 
   const handleSaveMedia = async (e: React.FormEvent) => {
@@ -361,11 +563,30 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     setBusy(true);
     setStatusBanner(null);
     try {
-      await saveMediaItem(editingMedia);
+      let itemToSave = { ...editingMedia };
+      if (pendingMediaFile) {
+        const { imageUrl, storagePath } = await uploadImageToStorage(
+          pendingMediaFile,
+          editingMedia.section
+        );
+        itemToSave = {
+          ...itemToSave,
+          imageUrl,
+          storagePath,
+          alt: itemToSave.alt || itemToSave.title || pendingMediaFile.name,
+        };
+      }
+      if (!itemToSave.imageUrl) {
+        throw new Error('Silakan pilih foto dari perangkat Anda atau masukkan URL gambar terlebih dahulu.');
+      }
+      await saveMediaItem(itemToSave);
+      clearPendingMediaPreview();
       setEditingMedia(null);
-      showSuccess('Dokumentasi foto berhasil disimpan dan dipublikasikan.');
+      showSuccess('Foto berhasil disimpan ke Firebase dan slider publik otomatis diperbarui.');
     } catch (err) {
-      showError(err);
+      showError(
+        new Error(`Upload gagal: ${err instanceof Error ? err.message : String(err)}`)
+      );
     } finally {
       setBusy(false);
     }
@@ -428,18 +649,18 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   );
 
   return (
-    <div className="pt-24 sm:pt-28 pb-20 bg-[#FAF8F3] min-h-screen text-[#14221D]">
+    <div className="pt-6 sm:pt-10 pb-20 bg-[#F7F7F5] min-h-screen text-[#111111]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top Bar */}
-        <div className="bg-gradient-to-r from-[#063B2C] to-[#04281E] text-white rounded-3xl p-6 sm:p-8 border border-[#C8A96A]/45 shadow-md mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-[#0D0D0D] text-white rounded-3xl p-5 sm:p-8 border border-[#C8A96A]/50 shadow-md mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <span className="text-[11px] uppercase tracking-[0.2em] text-[#DFC793] font-semibold block mb-1">
-              Dashboard CMS Admin · Firebase Secured
+              Dashboard Admin · Farida Tour &amp; Travel
             </span>
             <h1 className="font-serif-luxury text-2xl sm:text-3xl font-bold">
-              Kelola Konten Farida Tour &amp; Travel
+              Kelola Konten &amp; Foto Website
             </h1>
-            <p className="text-xs text-[#D4DFDA] mt-1">
+            <p className="text-xs text-[#CCCCCC] mt-1">
               Masuk sebagai: <strong className="text-white">{currentUser?.email}</strong>
             </p>
           </div>
@@ -448,18 +669,18 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
             <button
               type="button"
               onClick={onBackHome}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-[#C8A96A]/40 text-xs font-semibold rounded-full transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white border border-[#C8A96A]/45 text-xs font-semibold rounded-full transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Lihat Website</span>
             </button>
             <button
               type="button"
-              onClick={() => void logoutAdmin().then(onBackHome)}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-rose-900/60 hover:bg-rose-800 text-white border border-rose-400/40 text-xs font-semibold rounded-full transition-colors"
+              onClick={() => void logoutAdmin()}
+              className="inline-flex items-center gap-1.5 min-h-[42px] px-5 py-2.5 bg-rose-900/75 hover:bg-rose-800 text-white border border-rose-400/45 text-xs font-bold rounded-full transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span>Keluar</span>
+              <span>Logout</span>
             </button>
           </div>
         </div>
@@ -482,15 +703,15 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           </div>
         )}
 
-        {/* Navigation Tabs (Mobile-friendly scrollable) */}
-        <div className="flex flex-wrap gap-2 mb-8">
+        {/* Mobile-friendly Touch Tabs */}
+        <div className="flex flex-wrap gap-2 mb-7">
           {(
             [
-              { id: 'teks', label: 'Tulisan & Gambar Utama', icon: FileText },
-              { id: 'kontak', label: 'WhatsApp & Kontak', icon: PhoneCall },
+              { id: 'galeri', label: 'Foto Hotel, Taxi & Galeri', icon: ImageIcon },
+              { id: 'teks', label: 'Tulisan & Logo Website', icon: FileText },
+              { id: 'kontak', label: 'WhatsApp & Deskripsi Hotel/Taxi', icon: PhoneCall },
               { id: 'layanan', label: 'Layanan Umroh & Haji', icon: Compass },
               { id: 'artikel', label: 'Artikel & Blog', icon: BookOpen },
-              { id: 'galeri', label: 'Slider Beranda & Hotel · Galeri', icon: ImageIcon },
               { id: 'keamanan', label: 'Keamanan & Password', icon: KeyRound },
             ] as const
           ).map((tab) => {
@@ -504,10 +725,10 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                   setActiveTab(tab.id);
                   setStatusBanner(null);
                 }}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold border transition-all ${
+                className={`inline-flex items-center gap-2 min-h-[42px] px-4 py-2.5 rounded-full text-xs font-semibold border transition-all ${
                   active
-                    ? 'bg-[#064E3B] text-white border-[#C8A96A]/60 shadow-sm'
-                    : 'bg-white text-[#44564F] border-[#E5DEC9] hover:border-[#C8A96A] hover:text-[#063B2C]'
+                    ? 'bg-[#0D0D0D] text-[#DFC793] border-[#C8A96A] shadow-sm'
+                    : 'bg-white text-[#444444] border-[#E5E5E5] hover:border-[#C8A96A] hover:text-[#0D0D0D]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -577,15 +798,15 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                 />
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#FAF8F3] border border-[#E5DEC9] space-y-3">
-                <label className="block text-xs font-semibold text-[#063B2C]">
-                  Logo Website (Tampil di Navbar, Beranda &amp; Footer — kosongkan untuk Logo Ka&apos;bah Bawaan)
+              <div className="p-4 rounded-2xl bg-[#F7F7F5] border border-[#E5E5E5] space-y-3">
+                <label className="block text-xs font-semibold text-[#0D0D0D]">
+                  Logo Website (Preview langsung sebelum disimpan — kosongkan untuk Logo Ka&apos;bah Bawaan)
                 </label>
                 <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-                  {configDraft.logoUrl && (
-                    <div className="w-10 h-10 rounded-xl bg-[#0D0D0D] border border-[#C8A96A] flex items-center justify-center overflow-hidden shrink-0">
+                  {(pendingLogoPreview || configDraft.logoUrl) && (
+                    <div className="w-12 h-12 rounded-xl bg-[#0D0D0D] border border-[#C8A96A] flex items-center justify-center overflow-hidden shrink-0">
                       <img
-                        src={configDraft.logoUrl}
+                        src={pendingLogoPreview || configDraft.logoUrl}
                         alt="Pratinjau Logo"
                         className="w-full h-full object-contain p-1"
                       />
@@ -595,29 +816,50 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                     type="text"
                     placeholder="Kosongkan untuk Logo Ka'bah Bawaan atau tempel URL logo"
                     value={configDraft.logoUrl}
-                    onChange={(e) => setConfigDraft({ ...configDraft, logoUrl: e.target.value })}
-                    className="flex-1 w-full px-3.5 py-2 text-xs bg-white rounded-xl border border-[#E5DEC9]"
+                    onChange={(e) => {
+                      setPendingLogoFile(null);
+                      if (pendingLogoPreview) {
+                        URL.revokeObjectURL(pendingLogoPreview);
+                        setPendingLogoPreview('');
+                      }
+                      setConfigDraft({ ...configDraft, logoUrl: e.target.value });
+                    }}
+                    className="flex-1 w-full px-3.5 py-2.5 text-xs bg-white rounded-xl border border-[#E5E5E5]"
                   />
-                  <label className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#064E3B] text-white text-xs font-semibold rounded-full cursor-pointer hover:brightness-110 shrink-0">
+                  <label className="inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 bg-[#0D0D0D] text-[#DFC793] border border-[#C8A96A] text-xs font-semibold rounded-full cursor-pointer hover:brightness-110 shrink-0">
                     <Upload className="w-3.5 h-3.5" />
-                    <span>Unggah Logo</span>
+                    <span>Pilih Logo (HP / Galeri)</span>
                     <input
                       type="file"
                       accept="image/*"
                       className="hidden"
                       onChange={(e) => {
                         const f = e.target.files?.[0];
-                        if (f) void handleUploadConfigImage(f, 'logoUrl', 'logo');
+                        if (!f) return;
+                        if (!f.type.startsWith('image/')) {
+                          showError(new Error('File logo harus berupa gambar.'));
+                          return;
+                        }
+                        if (pendingLogoPreview) URL.revokeObjectURL(pendingLogoPreview);
+                        setPendingLogoFile(f);
+                        setPendingLogoPreview(URL.createObjectURL(f));
                       }}
                     />
                   </label>
-                  {configDraft.logoUrl && (
+                  {(configDraft.logoUrl || pendingLogoPreview) && (
                     <button
                       type="button"
-                      onClick={() => setConfigDraft({ ...configDraft, logoUrl: '' })}
+                      onClick={() => {
+                        setPendingLogoFile(null);
+                        if (pendingLogoPreview) {
+                          URL.revokeObjectURL(pendingLogoPreview);
+                          setPendingLogoPreview('');
+                        }
+                        setConfigDraft({ ...configDraft, logoUrl: '' });
+                      }}
                       className="text-xs text-rose-700 hover:underline px-2 shrink-0"
                     >
-                      Reset ke Logo Ka&apos;bah
+                      Reset Logo
                     </button>
                   )}
                 </div>
@@ -955,57 +1197,21 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
             <div className="pt-6 border-t border-[#E5DEC9] space-y-5">
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-[#9E7F43]">
-                  Booking Hotel &amp; Taxi Makkah – Madinah
+                  Layanan Booking Hotel &amp; Taxi Makkah – Madinah
                 </h3>
                 <p className="text-xs text-[#5C6F67] mt-1">
-                  Pengaturan kontak pemesanan hotel &amp; transportasi Tanah Suci yang tampil di halaman utama, halaman Fasilitas, dan Kontak.
+                  Untuk foto, nama, deskripsi, dan WhatsApp profil H ASHRAF B, kelola langsung melalui satu panel khusus di tab <strong>Foto Hotel, Taxi &amp; Galeri</strong>.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
-                  <label className="block text-xs font-semibold text-[#063B2C] mb-1">Judul Layanan</label>
-                  <input
-                    type="text"
-                    value={configDraft.hotelTaxiTitle}
-                    onChange={(e) => setConfigDraft({ ...configDraft, hotelTaxiTitle: e.target.value })}
-                    className="w-full px-4 py-2.5 text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#063B2C] mb-1">Contact Person</label>
-                  <input
-                    type="text"
-                    value={configDraft.hotelTaxiContactName}
-                    onChange={(e) => setConfigDraft({ ...configDraft, hotelTaxiContactName: e.target.value })}
-                    className="w-full px-4 py-2.5 text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9]"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
-                  <label className="block text-xs font-semibold text-[#063B2C] mb-1">
-                    Nomor WhatsApp (Angka Saja, Misal: 966567744379)
-                  </label>
-                  <input
-                    type="text"
-                    value={configDraft.hotelTaxiWhatsappNumber}
-                    onChange={(e) => setConfigDraft({ ...configDraft, hotelTaxiWhatsappNumber: e.target.value })}
-                    className="w-full px-4 py-2.5 text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#063B2C] mb-1">
-                    Tampilan Nomor WhatsApp (Misal: +966 56 774 4379)
-                  </label>
-                  <input
-                    type="text"
-                    value={configDraft.hotelTaxiWhatsappDisplay}
-                    onChange={(e) => setConfigDraft({ ...configDraft, hotelTaxiWhatsappDisplay: e.target.value })}
-                    className="w-full px-4 py-2.5 text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9]"
-                  />
-                </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#063B2C] mb-1">Judul Layanan</label>
+                <input
+                  type="text"
+                  value={configDraft.hotelTaxiTitle}
+                  onChange={(e) => setConfigDraft({ ...configDraft, hotelTaxiTitle: e.target.value })}
+                  className="w-full px-4 py-2.5 text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9]"
+                />
               </div>
 
               <div>
@@ -1018,55 +1224,6 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                   onChange={(e) => setConfigDraft({ ...configDraft, hotelTaxiServices: e.target.value })}
                   className="w-full px-4 py-2.5 text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9]"
                 />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-[#063B2C] mb-1">Catatan Pemesanan</label>
-                <input
-                  type="text"
-                  value={configDraft.hotelTaxiNote}
-                  onChange={(e) => setConfigDraft({ ...configDraft, hotelTaxiNote: e.target.value })}
-                  className="w-full px-4 py-2.5 text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9]"
-                />
-              </div>
-
-              <div className="p-4 rounded-2xl bg-[#FAF8F3] border border-[#E5DEC9] space-y-3">
-                <label className="block text-xs font-semibold text-[#063B2C]">
-                  Foto Profil Mitra Agen (H ASHRAF B — opsional, gunakan foto asli)
-                </label>
-                <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-                  <input
-                    type="text"
-                    placeholder="Kosongkan atau tempel URL foto profil H Ashraf B"
-                    value={configDraft.partnerProfileImageUrl}
-                    onChange={(e) =>
-                      setConfigDraft({ ...configDraft, partnerProfileImageUrl: e.target.value })
-                    }
-                    className="flex-1 w-full px-3.5 py-2 text-xs bg-white rounded-xl border border-[#E5DEC9]"
-                  />
-                  <label className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#064E3B] text-white text-xs font-semibold rounded-full cursor-pointer hover:brightness-110 shrink-0">
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>Unggah Foto Mitra</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) void handleUploadConfigImage(f, 'partnerProfileImageUrl', 'mitra');
-                      }}
-                    />
-                  </label>
-                  {configDraft.partnerProfileImageUrl && (
-                    <button
-                      type="button"
-                      onClick={() => setConfigDraft({ ...configDraft, partnerProfileImageUrl: '' })}
-                      className="text-xs text-rose-700 hover:underline px-2 shrink-0"
-                    >
-                      Hapus Foto
-                    </button>
-                  )}
-                </div>
               </div>
             </div>
 
@@ -1219,31 +1376,37 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                 </div>
 
                 {editingService.kind === 'program' && (
-                  <>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-semibold mb-1">Label Estimasi Biaya</label>
-                        <input
-                          type="text"
-                          value={editingService.priceLabel || ''}
-                          onChange={(e) => setEditingService({ ...editingService, priceLabel: e.target.value })}
-                          className="w-full px-3.5 py-2.5 text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9]"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold mb-1">Label Durasi Program</label>
-                        <input
-                          type="text"
-                          value={editingService.durationLabel || ''}
-                          onChange={(e) => setEditingService({ ...editingService, durationLabel: e.target.value })}
-                          className="w-full px-3.5 py-2.5 text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9]"
-                        />
-                      </div>
-                    </div>
-                    <div className="p-4 rounded-2xl bg-[#FAF8F3] border border-[#E5DEC9] flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">Label Estimasi Biaya</label>
                       <input
                         type="text"
-                        placeholder="URL gambar program"
+                        value={editingService.priceLabel || ''}
+                        onChange={(e) => setEditingService({ ...editingService, priceLabel: e.target.value })}
+                        className="w-full px-3.5 py-2.5 text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold mb-1">Label Durasi Program</label>
+                      <input
+                        type="text"
+                        value={editingService.durationLabel || ''}
+                        onChange={(e) => setEditingService({ ...editingService, durationLabel: e.target.value })}
+                        className="w-full px-3.5 py-2.5 text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9]"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {(editingService.kind === 'program' || editingService.kind === 'layanan') && (
+                  <div className="p-4 rounded-2xl bg-[#FAF8F3] border border-[#E5DEC9] space-y-2">
+                    <label className="block text-xs font-semibold text-[#063B2C]">
+                      Foto Program / Layanan Lingkaran
+                    </label>
+                    <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+                      <input
+                        type="text"
+                        placeholder="URL gambar"
                         value={editingService.imageUrl || ''}
                         onChange={(e) => setEditingService({ ...editingService, imageUrl: e.target.value })}
                         className="flex-1 w-full px-3.5 py-2 text-xs bg-white rounded-xl border border-[#E5DEC9]"
@@ -1262,7 +1425,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                         />
                       </label>
                     </div>
-                  </>
+                  </div>
                 )}
 
                 <div>
@@ -1644,15 +1807,266 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
         {/* TAB 5: GALERI, HOTEL & TRANSPORTASI */}
         {activeTab === 'galeri' && (
           <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4">
+            {/* Quick Upload Cards: (+ Tambah Foto) Khusus Bagian Hotel & Bagian Taxi */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Card Bagian Hotel */}
+              <div
+                className={`rounded-3xl p-5 sm:p-6 border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                  mediaFilter === 'hotel'
+                    ? 'bg-[#0D0D0D] text-white border-[#C8A96A] shadow-md'
+                    : 'bg-white text-[#111111] border-[#E5E5E5]'
+                }`}
+              >
+                <div className="space-y-1">
+                  <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#DFC793]">
+                    <Building2 className="w-4 h-4" />
+                    <span>Bagian Hotel</span>
+                  </div>
+                  <h2
+                    className={`font-serif-luxury text-xl font-bold ${
+                      mediaFilter === 'hotel' ? 'text-white' : 'text-[#0D0D0D]'
+                    }`}
+                  >
+                    Foto Hotel ({hotelMedia.length})
+                  </h2>
+                  <p
+                    className={`text-xs ${
+                      mediaFilter === 'hotel' ? 'text-[#CCCCCC]' : 'text-[#666666]'
+                    }`}
+                  >
+                    Masuk ke Slider Hotel · {hasFirestoreHotelMedia ? 'Tersimpan di Firebase' : 'Foto Bawaan'}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-2.5 bg-gradient-to-r from-[#C8A96A] to-[#A68546] hover:brightness-110 text-[#0D0D0D] border border-[#DFC793] text-xs font-bold rounded-full cursor-pointer shadow-sm transition-all">
+                    <Plus className="w-4 h-4" />
+                    <span>+ Tambah Foto</span>
+                    <input
+                      type="file"
+                      multiple
+                      accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      onChange={(e) => {
+                        handlePickMultipleFiles(e.target.files, 'hotel');
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {/* Card Bagian Taxi */}
+              <div
+                className={`rounded-3xl p-5 sm:p-6 border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                  mediaFilter === 'transportasi'
+                    ? 'bg-[#0D0D0D] text-white border-[#C8A96A] shadow-md'
+                    : 'bg-white text-[#111111] border-[#E5E5E5]'
+                }`}
+              >
+                <div className="space-y-1">
+                  <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#DFC793]">
+                    <Car className="w-4 h-4" />
+                    <span>Bagian Taxi</span>
+                  </div>
+                  <h2
+                    className={`font-serif-luxury text-xl font-bold ${
+                      mediaFilter === 'transportasi' ? 'text-white' : 'text-[#0D0D0D]'
+                    }`}
+                  >
+                    Foto Taxi ({transportasiMedia.length})
+                  </h2>
+                  <p
+                    className={`text-xs ${
+                      mediaFilter === 'transportasi' ? 'text-[#CCCCCC]' : 'text-[#666666]'
+                    }`}
+                  >
+                    Masuk ke Slider Taxi · {hasFirestoreTransportasiMedia ? 'Tersimpan di Firebase' : 'Foto Bawaan'}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-2.5 bg-gradient-to-r from-[#C8A96A] to-[#A68546] hover:brightness-110 text-[#0D0D0D] border border-[#DFC793] text-xs font-bold rounded-full cursor-pointer shadow-sm transition-all">
+                    <Plus className="w-4 h-4" />
+                    <span>+ Tambah Foto</span>
+                    <input
+                      type="file"
+                      multiple
+                      accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      onChange={(e) => {
+                        handlePickMultipleFiles(e.target.files, 'transportasi');
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            {/* Multi-Photo Preview Staging Panel Before Saving */}
+            {queuedBatch.length > 0 && (
+              <form
+                onSubmit={handleSaveQueuedBatch}
+                className="bg-white rounded-3xl p-5 sm:p-8 border-2 border-[#C8A96A] shadow-lg space-y-6"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E5E5E5]">
+                  <div>
+                    <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9E7F43] block mb-1">
+                      Preview Sebelum Disimpan ({queuedBatch.length} Foto Dipilih)
+                    </span>
+                    <h3 className="font-serif-luxury text-xl sm:text-2xl font-bold text-[#0D0D0D]">
+                      {queuedBatch[0]?.section === 'hotel'
+                        ? 'Upload Foto Hotel Baru'
+                        : queuedBatch[0]?.section === 'transportasi'
+                        ? 'Upload Foto Taxi Baru'
+                        : 'Upload Foto Baru'}
+                    </h3>
+                    <p className="text-xs text-[#666666] mt-0.5">
+                      Periksa preview foto, ubah judul/urutan bila perlu, lalu klik Simpan untuk mengunggah ke Firebase Storage &amp; Firestore.
+                    </p>
+                  </div>
+
+                  <label className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2 bg-[#F7F7F5] hover:bg-[#EFECE4] text-[#0D0D0D] border border-[#C8A96A]/65 text-xs font-bold rounded-full cursor-pointer shrink-0">
+                    <Plus className="w-4 h-4" />
+                    <span>Tambah Foto Lagi</span>
+                    <input
+                      type="file"
+                      multiple
+                      accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      onChange={(e) => {
+                        handlePickMultipleFiles(
+                          e.target.files,
+                          queuedBatch[0]?.section || mediaFilter
+                        );
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {queuedBatch.map((item, idx) => (
+                    <div
+                      key={item.key}
+                      className="rounded-2xl border border-[#E5E5E5] bg-[#F7F7F5] overflow-hidden flex flex-col"
+                    >
+                      <div className="aspect-[4/3] bg-[#0D0D0D] relative">
+                        <img
+                          src={item.previewUrl}
+                          alt={item.title || `Preview ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleRemoveQueuedPhoto(item.key)}
+                          aria-label="Hapus foto dari antrean"
+                          className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-black/75 text-white hover:bg-rose-700 flex items-center justify-center transition-colors"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                        <span className="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#0D0D0D]/85 border border-[#C8A96A]/60 text-[10px] font-bold text-[#DFC793]">
+                          {item.section === 'hotel' ? 'Hotel' : 'Taxi'} · Urutan #{item.order}
+                        </span>
+                      </div>
+
+                      <div className="p-3.5 space-y-2.5">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-[#333333] mb-1">
+                            Judul Foto
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={item.title}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setQueuedBatch((prev) =>
+                                prev.map((q) => (q.key === item.key ? { ...q, title: val } : q))
+                              );
+                            }}
+                            className="w-full px-3 py-2 text-xs bg-white rounded-xl border border-[#E5E5E5]"
+                          />
+                        </div>
+                        <div className="grid grid-cols-3 gap-2">
+                          <div className="col-span-2">
+                            <label className="block text-[11px] font-semibold text-[#333333] mb-1">
+                              Label
+                            </label>
+                            <input
+                              type="text"
+                              value={item.locationOrLabel}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setQueuedBatch((prev) =>
+                                  prev.map((q) =>
+                                    q.key === item.key ? { ...q, locationOrLabel: val } : q
+                                  )
+                                );
+                              }}
+                              className="w-full px-3 py-2 text-xs bg-white rounded-xl border border-[#E5E5E5]"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[11px] font-semibold text-[#333333] mb-1">
+                              Urutan
+                            </label>
+                            <input
+                              type="number"
+                              value={item.order}
+                              onChange={(e) => {
+                                const val = Number(e.target.value);
+                                setQueuedBatch((prev) =>
+                                  prev.map((q) => (q.key === item.key ? { ...q, order: val } : q))
+                                );
+                              }}
+                              className="w-full px-2.5 py-2 text-xs bg-white rounded-xl border border-[#E5E5E5]"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {uploadProgressText && (
+                  <div className="p-3 rounded-xl bg-[#FAF8F3] border border-[#C8A96A]/50 text-xs font-semibold text-[#0D0D0D]">
+                    {uploadProgressText}
+                  </div>
+                )}
+
+                <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-2 border-t border-[#E5E5E5]">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={clearQueuedBatch}
+                    className="min-h-[46px] px-6 py-2.5 border border-[#E5E5E5] bg-white hover:bg-[#F7F7F5] text-[#111111] rounded-full text-xs font-bold"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="inline-flex items-center justify-center gap-2 min-h-[46px] px-7 py-2.5 bg-[#0D0D0D] hover:bg-[#222222] text-[#DFC793] border border-[#C8A96A] rounded-full text-xs font-bold uppercase tracking-wider shadow-sm disabled:opacity-60"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>{busy ? 'Mengunggah...' : `Simpan ${queuedBatch.length} Foto`}</span>
+                  </button>
+                </div>
+              </form>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
               <div className="flex flex-wrap gap-2">
                 {(
                   [
-                    { id: 'hero_slider', label: 'Slider Beranda (Halaman 1)' },
-                    { id: 'hotel_taxi_slider', label: 'Slider Hotel & Taxi' },
-                    { id: 'hotel', label: 'Dokumentasi Hotel' },
-                    { id: 'transportasi', label: 'Transportasi Travel' },
-                    { id: 'galeri_baitullah', label: 'Galeri Baitullah Beranda' },
+                    { id: 'hotel', label: 'Foto Hotel' },
+                    { id: 'transportasi', label: 'Foto Taxi' },
+                    { id: 'galeri_baitullah', label: 'Galeri Foto Utama (5 Foto)' },
+                    { id: 'hotel_taxi_slider', label: 'Slider Tambahan' },
+                    { id: 'hero_slider', label: 'Arsip Slider' },
                   ] as const
                 ).map((sub) => (
                   <button
@@ -1660,12 +2074,13 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                     type="button"
                     onClick={() => {
                       setMediaFilter(sub.id);
+                      clearPendingMediaPreview();
                       setEditingMedia(null);
                     }}
-                    className={`px-4 py-2 rounded-full text-xs font-semibold border transition-all ${
+                    className={`min-h-[42px] px-4 py-2 rounded-full text-xs font-semibold border transition-all ${
                       mediaFilter === sub.id
-                        ? 'bg-[#064E3B] text-white border-[#C8A96A]'
-                        : 'bg-white text-[#44564F] border-[#E5DEC9]'
+                        ? 'bg-[#0D0D0D] text-[#DFC793] border-[#C8A96A]'
+                        : 'bg-white text-[#444444] border-[#E5E5E5]'
                     }`}
                   >
                     {sub.label}
@@ -1673,140 +2088,209 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                 ))}
               </div>
 
-              <button
-                type="button"
-                onClick={() => startNewMedia(mediaFilter)}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#064E3B] text-white text-xs font-bold rounded-full hover:brightness-110"
-              >
-                <Plus className="w-4 h-4" />
-                <span>
-                  {mediaFilter === 'hero_slider' || mediaFilter === 'hotel_taxi_slider'
-                    ? 'Tambah Foto Slider'
-                    : 'Tambah Foto Asli'}
-                </span>
-              </button>
+              {mediaFilter !== 'hotel' && mediaFilter !== 'transportasi' ? (
+                <button
+                  type="button"
+                  onClick={() => startNewMedia(mediaFilter)}
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-5 py-2.5 bg-[#0D0D0D] text-[#DFC793] border border-[#C8A96A] text-xs font-bold rounded-full hover:brightness-110"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>+ Tambah Foto</span>
+                </button>
+              ) : (
+                <label className="inline-flex items-center gap-1.5 min-h-[44px] px-5 py-2.5 bg-[#0D0D0D] text-[#DFC793] border border-[#C8A96A] text-xs font-bold rounded-full hover:brightness-110 cursor-pointer">
+                  <Plus className="w-4 h-4" />
+                  <span>
+                    {mediaFilter === 'hotel' ? '+ Tambah Foto Hotel' : '+ Tambah Foto Taxi'}
+                  </span>
+                  <input
+                    type="file"
+                    multiple
+                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={(e) => {
+                      handlePickMultipleFiles(e.target.files, mediaFilter);
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+              )}
             </div>
 
+            {mediaFilter === 'hotel' && (
+              <div className="bg-white border border-[#E5E5E5] rounded-2xl p-4 text-xs text-[#222222] leading-relaxed">
+                <strong>Daftar Foto Hotel</strong> — Klik <strong>+ Tambah Foto</strong> untuk memilih 1 atau beberapa foto (JPG, JPEG, PNG, WEBP) dari galeri HP Android, preview sebelum disimpan, atur urutan, ganti, atau hapus foto.
+              </div>
+            )}
+
+            {mediaFilter === 'transportasi' && (
+              <div className="bg-white border border-[#E5E5E5] rounded-2xl p-4 text-xs text-[#222222] leading-relaxed">
+                <strong>Daftar Foto Taxi &amp; Transportasi</strong> — Klik <strong>+ Tambah Foto</strong> untuk memilih 1 atau beberapa foto armada (JPG, JPEG, PNG, WEBP) dari galeri HP Android, preview sebelum disimpan, atur urutan, ganti, atau hapus foto.
+              </div>
+            )}
+
             {mediaFilter === 'hero_slider' && (
-              <div className="bg-[#063B2C]/5 border border-[#C8A96A]/45 rounded-2xl p-4 text-xs text-[#063B2C] leading-relaxed">
-                Foto pada tab <strong>Slider Beranda (Halaman 1)</strong> tampil tepat di bawah header/navbar (3 foto sekaligus dalam satu baris). {!hasFirestoreHeroSlider ? 'Saat ini menampilkan 3 gambar contoh awal — Anda bisa langsung menambah, mengganti, mengubah urutan, atau menghapus dan perubahan otomatis tersimpan permanen di Firebase.' : 'Seluruh perubahan tersimpan permanen di Firebase Storage & Firestore.'}
+              <div className="bg-[#FAF8F3] border border-[#C8A96A]/45 rounded-2xl p-4 text-xs text-[#141414] leading-relaxed">
+                Arsip foto slider tambahan ({hasFirestoreHeroSlider ? 'tersimpan di Firebase' : 'data bawaan'}).
               </div>
             )}
 
             {mediaFilter === 'hotel_taxi_slider' && (
-              <div className="bg-[#063B2C]/5 border border-[#C8A96A]/45 rounded-2xl p-4 text-xs text-[#063B2C] leading-relaxed">
-                Foto yang diunggah pada tab <strong>Slider Hotel &amp; Taxi</strong> otomatis tampil sebagai slider horizontal yang dapat digeser di HP pada bagian Layanan Hotel &amp; Taxi, lengkap dengan judul, deskripsi, dan urutan tampil.
+              <div className="bg-[#FAF8F3] border border-[#C8A96A]/45 rounded-2xl p-4 text-xs text-[#141414] leading-relaxed">
+                Foto pada tab <strong>Slider Tambahan</strong> tampil bersama slider Transportasi pada kartu Booking Hotel &amp; Taxi H. Ashraf B.
               </div>
             )}
 
-            {mediaFilter === 'galeri_baitullah' && !hasFirestoreBaitullahMedia && (
-              <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                <span className="text-amber-950">
-                  Galeri Baitullah saat ini memakai 5 foto bawaan. Salin ke CMS untuk mengganti atau menghapus foto bawaan.
+            {mediaFilter === 'galeri_baitullah' && (
+              <div className="bg-[#FAF8F3] border border-[#C8A96A]/45 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <span className="text-[#141414] leading-relaxed">
+                  Foto pada tab <strong>Galeri Foto Utama</strong> tampil sebagai baris 5 foto horizontal (Hotel, Masjidil Haram, Masjid Nabawi, Bus, Taxi) di halaman utama. {!hasFirestoreBaitullahMedia ? 'Saat ini memakai 5 foto bawaan — edit, tambah, hapus, atau ubah urutan langsung tersimpan permanen di Firebase.' : 'Seluruh foto tersimpan permanen di Firebase.'}
                 </span>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={async () => {
-                    setBusy(true);
-                    try {
-                      await seedDefaultGalleryToCms();
-                      showSuccess('5 foto Galeri Baitullah bawaan berhasil disalin ke CMS.');
-                    } catch (err) {
-                      showError(err);
-                    } finally {
-                      setBusy(false);
-                    }
-                  }}
-                  className="px-4 py-2 bg-[#064E3B] text-white font-bold rounded-full whitespace-nowrap"
-                >
-                  Salin Foto Bawaan ke CMS
-                </button>
+                {!hasFirestoreBaitullahMedia && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={async () => {
+                      setBusy(true);
+                      try {
+                        await seedDefaultGalleryToCms();
+                        showSuccess('5 foto Galeri Foto Utama berhasil disalin ke CMS.');
+                      } catch (err) {
+                        showError(err);
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                    className="px-4 py-2 bg-[#0E0E0E] text-[#DFC793] border border-[#C8A96A] font-bold rounded-full whitespace-nowrap shrink-0"
+                  >
+                    Salin Foto Bawaan ke CMS
+                  </button>
+                )}
               </div>
             )}
 
             {editingMedia && (
-              <form onSubmit={handleSaveMedia} className="bg-white rounded-3xl p-6 sm:p-8 border border-[#C8A96A] shadow-md space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-[#E5DEC9]">
-                  <h3 className="font-serif-luxury text-xl font-bold text-[#063B2C]">
-                    Tambah / Ganti Foto ({editingMedia.section === 'hero_slider' ? 'Slider Beranda' : editingMedia.section === 'hotel_taxi_slider' ? 'Slider Hotel & Taxi' : editingMedia.section})
+              <form onSubmit={handleSaveMedia} className="bg-white rounded-3xl p-6 sm:p-8 border border-[#C8A96A] shadow-md space-y-5">
+                <div className="flex items-center justify-between pb-3 border-b border-[#E5E5E5]">
+                  <h3 className="font-serif-luxury text-xl font-bold text-[#0D0D0D]">
+                    Tambah / Edit &amp; Preview ({editingMedia.section === 'hotel' ? 'Foto Hotel' : editingMedia.section === 'transportasi' ? 'Foto Taxi' : editingMedia.section})
                   </h3>
                   <button
                     type="button"
-                    onClick={() => setEditingMedia(null)}
-                    className="text-xs text-[#5C6F67]"
+                    onClick={() => {
+                      clearPendingMediaPreview();
+                      setEditingMedia(null);
+                    }}
+                    className="text-xs text-[#555555] hover:text-[#0D0D0D] py-1 px-2"
                   >
                     Batal
                   </button>
                 </div>
 
+                {/* Live Visual Preview Before Saving */}
+                <div className="p-4 rounded-2xl bg-[#F7F7F5] border border-[#C8A96A]/45">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#9E7F43] block mb-3">
+                    Preview Sebelum Disimpan {pendingMediaFile ? '· Siap Diunggah & Disimpan' : ''}
+                  </span>
+                  <div className="max-w-sm bg-white rounded-2xl overflow-hidden border border-[#E5E5E5] shadow-2xs">
+                    <div className="aspect-[4/3] bg-[#0D0D0D] flex items-center justify-center overflow-hidden">
+                      {pendingMediaPreview || editingMedia.imageUrl ? (
+                        <img
+                          src={pendingMediaPreview || editingMedia.imageUrl}
+                          alt={editingMedia.alt || editingMedia.title || 'Preview gambar'}
+                          className="w-full h-full object-cover object-center"
+                        />
+                      ) : (
+                        <span className="text-xs text-[#DFC793]">Belum ada foto dipilih</span>
+                      )}
+                    </div>
+                    <div className="p-4 space-y-1">
+                      {editingMedia.locationOrLabel && (
+                        <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#9E7F43] block">
+                          {editingMedia.locationOrLabel}
+                        </span>
+                      )}
+                      <p className="font-serif-luxury text-lg font-bold text-[#0D0D0D] leading-snug">
+                        {editingMedia.title || 'Judul Foto'}
+                      </p>
+                      {editingMedia.description && (
+                        <p className="text-xs text-[#555555] line-clamp-2 font-light">
+                          {editingMedia.description}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold mb-1">Judul Foto</label>
+                    <label className="block text-xs font-semibold mb-1">Judul Foto / Slide</label>
                     <input
                       type="text"
                       required
                       placeholder="Contoh: Hotel Dekat Pelataran Haram / Armada GMC Yukon"
                       value={editingMedia.title}
                       onChange={(e) => setEditingMedia({ ...editingMedia, title: e.target.value })}
-                      className="w-full px-3.5 py-2.5 text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9]"
+                      className="w-full px-3.5 py-3 text-sm bg-[#F7F7F5] rounded-xl border border-[#E5E5E5]"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold mb-1">Label Lokasi / Kategori</label>
                     <input
                       type="text"
-                      placeholder="Contoh: Hotel Makkah / Taxi Madinah"
+                      placeholder="Contoh: Makkah Al-Mukarramah / Taxi Madinah"
                       value={editingMedia.locationOrLabel || ''}
                       onChange={(e) =>
                         setEditingMedia({ ...editingMedia, locationOrLabel: e.target.value })
                       }
-                      className="w-full px-3.5 py-2.5 text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9]"
+                      className="w-full px-3.5 py-3 text-sm bg-[#F7F7F5] rounded-xl border border-[#E5E5E5]"
                     />
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold mb-1">
-                    Deskripsi Foto (Tampil di bawah judul pada slider)
+                    Deskripsi Foto (Tampil di slider &amp; lightbox)
                   </label>
                   <textarea
                     rows={2}
-                    placeholder="Jelaskan secara singkat hotel, lokasi, atau armada transportasi pada foto ini..."
+                    placeholder="Jelaskan hotel, lokasi, atau armada transportasi pada foto ini..."
                     value={editingMedia.description || ''}
                     onChange={(e) =>
                       setEditingMedia({ ...editingMedia, description: e.target.value })
                     }
-                    className="w-full px-3.5 py-2.5 text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9]"
+                    className="w-full px-3.5 py-3 text-sm bg-[#F7F7F5] rounded-xl border border-[#E5E5E5]"
                   />
                 </div>
 
-                <div className="p-4 rounded-2xl bg-[#FAF8F3] border border-[#E5DEC9] space-y-3">
+                <div className="p-4 rounded-2xl bg-[#F7F7F5] border border-[#E5E5E5] space-y-3">
                   <label className="block text-xs font-semibold">
-                    Unggah Foto Asli (Maks 5 MB) atau Tempelkan URL Gambar
+                    Pilih Foto dari Galeri HP / Komputer (Maks 5 MB) atau Tempelkan URL
                   </label>
-                  <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-                    <input
-                      type="text"
-                      required
-                      placeholder="https://... (terisi otomatis setelah unggah foto)"
-                      value={editingMedia.imageUrl}
-                      onChange={(e) => setEditingMedia({ ...editingMedia, imageUrl: e.target.value })}
-                      className="flex-1 w-full px-3.5 py-2 text-xs bg-white rounded-xl border border-[#E5DEC9]"
-                    />
-                    <label className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#064E3B] text-white text-xs font-semibold rounded-full cursor-pointer shrink-0">
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>Pilih &amp; Unggah Foto</span>
+                  <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                    <label className="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-2.5 bg-[#0D0D0D] text-[#DFC793] border border-[#C8A96A] text-xs font-bold rounded-full cursor-pointer shrink-0">
+                      <Upload className="w-4 h-4" />
+                      <span>Pilih Foto dari Galeri HP</span>
                       <input
                         type="file"
-                        accept="image/*"
+                        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                         className="hidden"
                         onChange={(e) => {
                           const f = e.target.files?.[0];
-                          if (f) void handleUploadMediaFile(f);
+                          if (f) handleSelectMediaFilePreview(f);
                         }}
                       />
                     </label>
+                    <input
+                      type="text"
+                      placeholder="Atau tempelkan URL foto (https://...)"
+                      value={editingMedia.imageUrl}
+                      onChange={(e) => {
+                        clearPendingMediaPreview();
+                        setEditingMedia({ ...editingMedia, imageUrl: e.target.value });
+                      }}
+                      className="flex-1 w-full px-3.5 py-3 text-xs bg-white rounded-xl border border-[#E5E5E5]"
+                    />
                   </div>
                 </div>
 
@@ -1818,36 +2302,39 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                       required
                       value={editingMedia.alt}
                       onChange={(e) => setEditingMedia({ ...editingMedia, alt: e.target.value })}
-                      className="w-full px-3.5 py-2.5 text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9]"
+                      className="w-full px-3.5 py-3 text-sm bg-[#F7F7F5] rounded-xl border border-[#E5E5E5]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold mb-1">Urutan Tampil (Angka Kecil Tampil Lebih Awal)</label>
+                    <label className="block text-xs font-semibold mb-1">Urutan Tampil (Angka Kecil Lebih Awal)</label>
                     <input
                       type="number"
                       value={editingMedia.order}
                       onChange={(e) =>
                         setEditingMedia({ ...editingMedia, order: Number(e.target.value) })
                       }
-                      className="w-full px-3.5 py-2.5 text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9]"
+                      className="w-full px-3.5 py-3 text-sm bg-[#F7F7F5] rounded-xl border border-[#E5E5E5]"
                     />
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-2">
+                <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5">
                   <button
                     type="button"
-                    onClick={() => setEditingMedia(null)}
-                    className="px-5 py-2.5 border border-[#E5DEC9] rounded-full text-xs font-semibold"
+                    onClick={() => {
+                      clearPendingMediaPreview();
+                      setEditingMedia(null);
+                    }}
+                    className="min-h-[44px] px-5 py-2.5 border border-[#E5E5E5] rounded-full text-xs font-semibold"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
                     disabled={busy}
-                    className="px-6 py-2.5 bg-gradient-to-r from-[#065F46] to-[#059669] text-white rounded-full text-xs font-bold uppercase tracking-wider"
+                    className="min-h-[46px] px-6 py-2.5 bg-[#0D0D0D] text-[#DFC793] border border-[#C8A96A] rounded-full text-xs font-bold uppercase tracking-wider hover:brightness-110 disabled:opacity-60"
                   >
-                    Simpan &amp; Publikasikan Foto
+                    {busy ? 'Mengunggah & Menyimpan...' : 'Simpan & Publikasikan'}
                   </button>
                 </div>
               </form>
@@ -1900,11 +2387,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
-                          disabled={
-                            busy ||
-                            idx === 0 ||
-                            (mediaFilter === 'galeri_baitullah' && !hasFirestoreBaitullahMedia)
-                          }
+                          disabled={busy || idx === 0}
                           onClick={async () => {
                             const prev = activeMediaList[idx - 1];
                             if (!prev) return;
@@ -1926,11 +2409,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                         </button>
                         <button
                           type="button"
-                          disabled={
-                            busy ||
-                            idx === activeMediaList.length - 1 ||
-                            (mediaFilter === 'galeri_baitullah' && !hasFirestoreBaitullahMedia)
-                          }
+                          disabled={busy || idx === activeMediaList.length - 1}
                           onClick={async () => {
                             const next = activeMediaList[idx + 1];
                             if (!next) return;
@@ -1955,7 +2434,10 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => setEditingMedia(med)}
+                          onClick={() => {
+                            clearPendingMediaPreview();
+                            setEditingMedia(med);
+                          }}
                           className="inline-flex items-center gap-1 px-3 py-1 bg-[#FAF8F3] text-[#063B2C] text-xs font-semibold rounded-full border border-[#C8A96A]/45"
                         >
                           <Edit3 className="w-3 h-3" />
@@ -1963,9 +2445,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                         </button>
                         <button
                           type="button"
-                          disabled={
-                            busy || (mediaFilter === 'galeri_baitullah' && !hasFirestoreBaitullahMedia)
-                          }
+                          disabled={busy}
                           onClick={async () => {
                             setBusy(true);
                             try {
@@ -1988,6 +2468,138 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                 ))}
               </div>
             )}
+
+            {/* Profil Khusus H ASHRAF B (Foto, Nama & Deskripsi) */}
+            <form
+              onSubmit={handleSaveConfig}
+              className="bg-[#0D0D0D] text-white rounded-3xl p-5 sm:p-8 border border-[#C8A96A]/65 shadow-md space-y-5"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#C8A96A]/30">
+                <div>
+                  <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#DFC793] mb-1">
+                    <UserCheck className="w-4 h-4" />
+                    <span>Profil Khusus Mitra (Di Bawah Slider Taxi)</span>
+                  </div>
+                  <h3 className="font-serif-luxury text-xl sm:text-2xl font-bold text-white">
+                    Kelola Foto, Nama &amp; Deskripsi H ASHRAF B
+                  </h3>
+                </div>
+              </div>
+
+              <div className="flex flex-col md:flex-row gap-6 items-start">
+                {/* Rectangular Rounded Preview */}
+                <div className="flex flex-col items-center gap-3 shrink-0 w-full md:w-auto">
+                  <div className="w-36 aspect-[3/4] rounded-2xl overflow-hidden border-2 border-[#C8A96A]/75 bg-[#181818] flex items-center justify-center">
+                    {configDraft.partnerProfileImageUrl ? (
+                      <img
+                        src={configDraft.partnerProfileImageUrl}
+                        alt={configDraft.hotelTaxiContactName || 'H ASHRAF B'}
+                        className="w-full h-full object-cover object-top"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center text-center p-3 gap-2">
+                        <UserCheck className="w-8 h-8 text-[#DFC793]" />
+                        <span className="text-[11px] text-[#CCCCCC]">Belum ada foto</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <label className="inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 bg-gradient-to-r from-[#C8A96A] to-[#A68546] hover:brightness-110 text-[#0D0D0D] border border-[#DFC793] text-xs font-bold rounded-full cursor-pointer">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>{configDraft.partnerProfileImageUrl ? 'Ganti Foto' : '+ Tambah Foto'}</span>
+                      <input
+                        type="file"
+                        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) void handleUploadConfigImage(f, 'partnerProfileImageUrl', 'mitra');
+                          e.target.value = '';
+                        }}
+                      />
+                    </label>
+                    {configDraft.partnerProfileImageUrl && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void handleRemovePartnerPhoto()}
+                        className="inline-flex items-center gap-1 min-h-[42px] px-4 py-2 bg-rose-900/75 hover:bg-rose-800 text-white border border-rose-400/45 text-xs font-bold rounded-full disabled:opacity-50"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Hapus</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Editable Name, Description & WhatsApp */}
+                <div className="flex-1 w-full space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-[#DFC793] mb-1.5">
+                        Nama Mitra
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={configDraft.hotelTaxiContactName}
+                        onChange={(e) =>
+                          setConfigDraft({ ...configDraft, hotelTaxiContactName: e.target.value })
+                        }
+                        className="w-full px-4 py-3 text-sm bg-[#181818] text-white rounded-xl border border-[#C8A96A]/45 focus:outline-none focus:border-[#DFC793]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#DFC793] mb-1.5">
+                        Nomor WhatsApp Tampil
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={configDraft.hotelTaxiWhatsappDisplay}
+                        onChange={(e) => {
+                          const display = e.target.value;
+                          const digits = display.replace(/\D/g, '');
+                          setConfigDraft({
+                            ...configDraft,
+                            hotelTaxiWhatsappDisplay: display,
+                            hotelTaxiWhatsappNumber: digits || configDraft.hotelTaxiWhatsappNumber,
+                          });
+                        }}
+                        className="w-full px-4 py-3 text-sm bg-[#181818] text-white rounded-xl border border-[#C8A96A]/45 focus:outline-none focus:border-[#DFC793]"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#DFC793] mb-1.5">
+                      Deskripsi / Keterangan
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={configDraft.hotelTaxiNote}
+                      onChange={(e) =>
+                        setConfigDraft({ ...configDraft, hotelTaxiNote: e.target.value })
+                      }
+                      className="w-full px-4 py-3 text-sm bg-[#181818] text-white rounded-xl border border-[#C8A96A]/45 focus:outline-none focus:border-[#DFC793]"
+                    />
+                  </div>
+
+                  <div className="flex justify-end pt-1">
+                    <button
+                      type="submit"
+                      disabled={busy}
+                      className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-2.5 bg-gradient-to-r from-[#C8A96A] to-[#A68546] hover:brightness-110 text-[#0D0D0D] border border-[#DFC793] rounded-full text-xs font-bold uppercase tracking-wider disabled:opacity-60"
+                    >
+                      <Save className="w-4 h-4" />
+                      <span>{busy ? 'Menyimpan...' : 'Simpan Profil H ASHRAF B'}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
           </div>
         )}
 
@@ -2086,7 +2698,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
               {isBootstrappedAdmin && (
                 <form onSubmit={handleGrantAdmin} className="space-y-3 pt-4 border-t border-[#E5DEC9]">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[#9E7F43]">
-                    Daftarkan UID Admin Tambahan (Misal: Akun adminfarida)
+                    Daftarkan UID Admin Tambahan (Misal: Akun ID Admin)
                   </h3>
                   <input
                     type="text"
@@ -2099,7 +2711,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                   <input
                     type="email"
                     required
-                    placeholder="Email akun (misal: adminfarida@faridatourtravel.com)"
+                    placeholder="Email akun admin"
                     value={newAdminEmail}
                     onChange={(e) => setNewAdminEmail(e.target.value)}
                     className="w-full px-3.5 py-2 text-xs bg-[#FAF8F3] rounded-xl border border-[#E5DEC9]"

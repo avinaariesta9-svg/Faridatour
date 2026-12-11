@@ -4,7 +4,6 @@ import { Navbar } from './components/Navbar';
 import { HeroSliderBanner } from './components/HeroSliderBanner';
 import { HeroSection } from './components/sections/HeroSection';
 import { AboutSection } from './components/sections/AboutSection';
-import { PartnerProfileSection } from './components/sections/PartnerProfileSection';
 import { InfoUmrohHajiSection } from './components/sections/InfoUmrohHajiSection';
 import { TipsArtikelSection } from './components/sections/TipsArtikelSection';
 import { LokasiKonsultasiSection } from './components/sections/LokasiKonsultasiSection';
@@ -15,7 +14,6 @@ import { ArticleDetailPage } from './components/sections/ArticleDetailPage';
 import { PanduanEdukasiPage } from './components/sections/PanduanEdukasiPage';
 import { HotelTransportasiPage } from './components/sections/HotelTransportasiPage';
 import { AdminDashboardPage } from './components/admin/AdminDashboardPage';
-import { AdminLoginModal } from './components/admin/AdminLoginModal';
 import { Footer } from './components/Footer';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { ScrollToTop } from './components/ScrollToTop';
@@ -24,8 +22,17 @@ import { CmsProvider, useCms } from './context/CmsContext';
 
 type ViewMode = 'home' | 'blog' | 'article' | 'panduan' | 'fasilitas' | 'admin';
 
-function parseRouteFromHash(): { view: ViewMode; articleId?: string } {
+function parseRouteFromLocation(): {
+  view: ViewMode;
+  articleId?: string;
+  section?: SectionId;
+} {
+  const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
   const hash = window.location.hash || '';
+
+  if (pathname === '/admin' || pathname.startsWith('/admin/') || hash === '#admin') {
+    return { view: 'admin' };
+  }
   if (hash === '#blog') {
     return { view: 'blog' };
   }
@@ -35,27 +42,34 @@ function parseRouteFromHash(): { view: ViewMode; articleId?: string } {
   if (hash === '#fasilitas') {
     return { view: 'fasilitas' };
   }
-  if (hash === '#admin') {
-    return { view: 'admin' };
-  }
   if (hash.startsWith('#artikel/')) {
     const id = decodeURIComponent(hash.replace('#artikel/', ''));
     return { view: 'article', articleId: id };
   }
-  return { view: 'home' };
+  if (hash === '#layanan') {
+    return { view: 'home', section: 'layanan' };
+  }
+  if (hash === '#galeri') {
+    return { view: 'home', section: 'galeri' };
+  }
+  if (hash === '#kontak' || hash === '#form-pendaftaran') {
+    return { view: 'home', section: 'kontak' };
+  }
+  return { view: 'home', section: 'beranda' };
 }
 
 function AppContent() {
-  const { articles, isAdmin } = useCms();
-  const initialRoute = parseRouteFromHash();
+  const { articles } = useCms();
+  const initialRoute = parseRouteFromLocation();
   const [viewMode, setViewMode] = useState<ViewMode>(initialRoute.view);
+  const [activeSection, setActiveSection] = useState<SectionId>(initialRoute.section || 'beranda');
   const [activeArticleId, setActiveArticleId] = useState<string>(
     initialRoute.articleId || articles[0]?.id || 'tips-raudhah'
   );
-  const [activeSection, setActiveSection] = useState<SectionId>('beranda');
   const [quotaExceeded, setQuotaExceeded] = useState(false);
-  const [selectedConsultTopic, setSelectedConsultTopic] = useState<string>('Konsultasi Rencana Umroh');
-  const [showAdminLogin, setShowAdminLogin] = useState(false);
+  const [selectedConsultTopic, setSelectedConsultTopic] = useState<string>(
+    'Konsultasi Rencana Umroh'
+  );
 
   useEffect(() => {
     const handleQuotaExceeded = () => setQuotaExceeded(true);
@@ -64,121 +78,144 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
-    const handleHashChange = () => {
-      const next = parseRouteFromHash();
+    const handleRouteChange = () => {
+      const next = parseRouteFromLocation();
       setViewMode(next.view);
       if (next.articleId) {
         setActiveArticleId(next.articleId);
       }
-      if (next.view !== 'home') {
+      if (next.section) {
+        setActiveSection(next.section);
+        setTimeout(() => {
+          if (next.section === 'beranda') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+          const el = document.getElementById(next.section!);
+          if (el) {
+            const offset = el.getBoundingClientRect().top + window.pageYOffset - 76;
+            window.scrollTo({ top: offset, behavior: 'smooth' });
+          }
+        }, 60);
+      } else {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     };
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('hashchange', handleRouteChange);
+    window.addEventListener('popstate', handleRouteChange);
+    return () => {
+      window.removeEventListener('hashchange', handleRouteChange);
+      window.removeEventListener('popstate', handleRouteChange);
+    };
   }, []);
+
+  // Scroll spy for single-page home sections
+  useEffect(() => {
+    if (viewMode !== 'home') return;
+
+    const sectionIds: SectionId[] = ['beranda', 'layanan', 'galeri', 'kontak'];
+    const handleScroll = () => {
+      const scrollPos = window.scrollY + 140;
+      let current: SectionId = 'beranda';
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= scrollPos) {
+          current = id;
+        }
+      }
+      setActiveSection(current);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [viewMode]);
+
+  const scrollToSection = (id: SectionId) => {
+    setActiveSection(id);
+    const targetUrl = id === 'beranda' ? '/' : `/#${id}`;
+    if (viewMode !== 'home') {
+      setViewMode('home');
+      window.history.pushState(null, '', targetUrl);
+      setTimeout(() => {
+        if (id === 'beranda') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        const el = document.getElementById(id);
+        if (el) {
+          const y = el.getBoundingClientRect().top + window.pageYOffset - 76;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }
+      }, 80);
+      return;
+    }
+
+    window.history.pushState(null, '', targetUrl);
+    if (id === 'beranda') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const el = document.getElementById(id);
+    if (el) {
+      const y = el.getBoundingClientRect().top + window.pageYOffset - 76;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+  };
 
   const openBlogPage = () => {
     setViewMode('blog');
-    window.history.pushState(null, '', '#blog');
+    window.history.pushState(null, '', '/#blog');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const openPanduanPage = () => {
     setViewMode('panduan');
-    window.history.pushState(null, '', '#panduan');
+    window.history.pushState(null, '', '/#panduan');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const openFasilitasPage = () => {
     setViewMode('fasilitas');
-    window.history.pushState(null, '', '#fasilitas');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const openAdminDashboard = () => {
-    setShowAdminLogin(false);
-    setViewMode('admin');
-    window.history.pushState(null, '', '#admin');
+    window.history.pushState(null, '', '/#fasilitas');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const openArticleDetail = (articleId: string) => {
     setActiveArticleId(articleId);
     setViewMode('article');
-    window.history.pushState(null, '', `#artikel/${encodeURIComponent(articleId)}`);
+    window.history.pushState(null, '', `/#artikel/${encodeURIComponent(articleId)}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const scrollToSection = (id: SectionId) => {
-    setActiveSection(id);
-
-    if (viewMode !== 'home') {
-      setViewMode('home');
-      window.history.pushState(null, '', '#beranda');
-      setTimeout(() => {
-        const target = document.getElementById(id);
-        if (target) {
-          const offsetPosition = target.getBoundingClientRect().top + window.pageYOffset - 80;
-          window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
-        } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      }, 60);
-      return;
-    }
-
-    const element = document.getElementById(id);
-    if (element) {
-      const navOffset = 80;
-      const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - navOffset;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth',
-      });
-    }
   };
 
   const handleSelectPackageTopic = (topic: string) => {
     setSelectedConsultTopic(topic);
-    const formEl = document.getElementById('form-pendaftaran') || document.getElementById('kontak');
+    if (viewMode !== 'home') {
+      setViewMode('home');
+      window.history.pushState(null, '', '/#kontak');
+      setTimeout(() => {
+        const formEl = document.getElementById('form-pendaftaran');
+        if (formEl) {
+          const offsetPosition = formEl.getBoundingClientRect().top + window.pageYOffset - 88;
+          window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+        }
+      }, 80);
+      return;
+    }
+
+    const formEl = document.getElementById('form-pendaftaran');
     if (formEl) {
-      setActiveSection('kontak');
-      const navOffset = 88;
-      const offsetPosition = formEl.getBoundingClientRect().top + window.pageYOffset - navOffset;
+      const offsetPosition = formEl.getBoundingClientRect().top + window.pageYOffset - 88;
       window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
     }
   };
 
-  useEffect(() => {
-    if (viewMode !== 'home') return;
-
-    const sectionIds: SectionId[] = ['beranda', 'paket', 'galeri', 'kontak'];
-
-    const handleScrollObserver = () => {
-      const scrollY = window.scrollY;
-
-      for (let i = sectionIds.length - 1; i >= 0; i--) {
-        const id = sectionIds[i];
-        const el = document.getElementById(id);
-        if (el) {
-          const top = el.getBoundingClientRect().top + window.pageYOffset - 130;
-          if (scrollY >= top) {
-            setActiveSection(id);
-            break;
-          }
-        }
-      }
-    };
-
-    window.addEventListener('scroll', handleScrollObserver, { passive: true });
-    return () => window.removeEventListener('scroll', handleScrollObserver);
-  }, [viewMode]);
+  // Dedicated Hidden Admin Route (/admin) — completely isolated from public visitor UI
+  if (viewMode === 'admin') {
+    return <AdminDashboardPage onBackHome={() => scrollToSection('beranda')} />;
+  }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F3] text-[#14221D]">
+    <div className="min-h-screen flex flex-col bg-white text-[#111111]">
       {quotaExceeded && (
         <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
           <span>
@@ -196,13 +233,11 @@ function AppContent() {
         </div>
       )}
 
-      {/* Sticky Modern Luxury Navbar */}
+      {/* Clean Public Navbar (Zero Admin Triggers) */}
       <Navbar
         activeSection={activeSection}
         onNavigate={scrollToSection}
         solidSurface={viewMode !== 'home'}
-        isAdmin={isAdmin}
-        onOpenAdmin={() => (isAdmin ? openAdminDashboard() : setShowAdminLogin(true))}
       />
 
       {viewMode === 'blog' ? (
@@ -232,64 +267,33 @@ function AppContent() {
         <main className="flex-grow">
           <HotelTransportasiPage onBackHome={() => scrollToSection('beranda')} />
         </main>
-      ) : viewMode === 'admin' ? (
-        <main className="flex-grow">
-          <AdminDashboardPage
-            onBackHome={() => scrollToSection('beranda')}
-            onOpenLoginModal={() => setShowAdminLogin(true)}
-          />
-        </main>
       ) : (
-        /* One Page Content: Exact 3 Vertical Sections */
         <main className="flex-grow">
-          {/* 1. BERANDA: Hero slider tepat di bawah navbar, foto utama, keunggulan, profil singkat & profil mitra agen */}
-          <section id="beranda">
-            <HeroSliderBanner />
-            <HeroSection onNavigate={scrollToSection} />
-            <AboutSection onNavigate={scrollToSection} />
-            <PartnerProfileSection />
-          </section>
-
-          {/* 2. PAKET: Paket perjalanan Umroh & Haji, layanan, tautan panduan & fasilitas, galeri & max 3 artikel pilihan */}
-          <section id="paket">
-            <InfoUmrohHajiSection
-              onSelectTopic={handleSelectPackageTopic}
-              onOpenPanduan={openPanduanPage}
-              onOpenFasilitas={openFasilitasPage}
-            />
-            <TipsArtikelSection
-              onOpenArticle={openArticleDetail}
-              onOpenBlog={openBlogPage}
-            />
-          </section>
-
-          {/* 3. KONTAK: Lokasi, pendaftaran konsultasi, dan peta interaktif */}
+          <HeroSection onNavigate={scrollToSection} />
+          <HeroSliderBanner onNavigate={scrollToSection} />
+          <InfoUmrohHajiSection
+            onSelectTopic={handleSelectPackageTopic}
+            onOpenPanduan={openPanduanPage}
+            onOpenFasilitas={openFasilitasPage}
+          />
+          <AboutSection onNavigate={scrollToSection} />
+          <TipsArtikelSection onOpenArticle={openArticleDetail} onOpenBlog={openBlogPage} />
+          <LokasiKonsultasiSection onNavigate={scrollToSection} />
           <section id="kontak">
-            <LokasiKonsultasiSection onNavigate={scrollToSection} />
             <KontakSection preselectedTopic={selectedConsultTopic} />
             <TemukanLokasiSection quotaExceeded={quotaExceeded} />
           </section>
         </main>
       )}
 
-      {/* Footer with Blog & Admin CMS Navigation */}
+      {/* Clean Public Footer (Zero Admin Triggers) */}
       <Footer
         onNavigate={scrollToSection}
+        onOpenPanduan={openPanduanPage}
         onOpenBlog={openBlogPage}
-        onOpenAdmin={() => (isAdmin ? openAdminDashboard() : setShowAdminLogin(true))}
       />
 
-      {/* Admin Login Modal */}
-      <AdminLoginModal
-        isOpen={showAdminLogin}
-        onClose={() => setShowAdminLogin(false)}
-        onSuccess={openAdminDashboard}
-      />
-
-      {/* Floating WhatsApp Action for Quick Chat */}
       <FloatingWhatsApp />
-
-      {/* Back to Top Floating Button */}
       <ScrollToTop />
     </div>
   );

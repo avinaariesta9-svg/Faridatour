@@ -1,8 +1,4 @@
-export type SectionId = 
-  | 'beranda'
-  | 'paket'
-  | 'galeri'
-  | 'kontak';
+export type SectionId = 'beranda' | 'layanan' | 'galeri' | 'kontak';
 
 export interface NavItem {
   id: SectionId;
