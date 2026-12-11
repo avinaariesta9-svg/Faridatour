@@ -1,14 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { SectionId } from './types';
 import { Navbar } from './components/Navbar';
-import { HeroSliderBanner } from './components/HeroSliderBanner';
 import { HeroSection } from './components/sections/HeroSection';
-import { AboutSection } from './components/sections/AboutSection';
-import { InfoUmrohHajiSection } from './components/sections/InfoUmrohHajiSection';
-import { TipsArtikelSection } from './components/sections/TipsArtikelSection';
-import { LokasiKonsultasiSection } from './components/sections/LokasiKonsultasiSection';
-import { KontakSection } from './components/sections/KontakSection';
-import { TemukanLokasiSection } from './components/sections/TemukanLokasiSection';
+import { LayananHighlightSection } from './components/sections/LayananHighlightSection';
+import { BannerBookingSection } from './components/sections/BannerBookingSection';
+import { BookingHotelTaxiCard } from './components/BookingHotelTaxiCard';
+import { LayananUnggulanSection } from './components/sections/LayananUnggulanSection';
 import { BlogPage } from './components/sections/BlogPage';
 import { ArticleDetailPage } from './components/sections/ArticleDetailPage';
 import { PanduanEdukasiPage } from './components/sections/PanduanEdukasiPage';
@@ -67,9 +64,6 @@ function AppContent() {
     initialRoute.articleId || articles[0]?.id || 'tips-raudhah'
   );
   const [quotaExceeded, setQuotaExceeded] = useState(false);
-  const [selectedConsultTopic, setSelectedConsultTopic] = useState<string>(
-    'Konsultasi Rencana Umroh'
-  );
 
   useEffect(() => {
     const handleQuotaExceeded = () => setQuotaExceeded(true);
@@ -162,21 +156,15 @@ function AppContent() {
     }
   };
 
+  const openAdminPage = () => {
+    setViewMode('admin');
+    window.history.pushState(null, '', '/admin');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const openBlogPage = () => {
     setViewMode('blog');
     window.history.pushState(null, '', '/#blog');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const openPanduanPage = () => {
-    setViewMode('panduan');
-    window.history.pushState(null, '', '/#panduan');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const openFasilitasPage = () => {
-    setViewMode('fasilitas');
-    window.history.pushState(null, '', '/#fasilitas');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -187,29 +175,7 @@ function AppContent() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleSelectPackageTopic = (topic: string) => {
-    setSelectedConsultTopic(topic);
-    if (viewMode !== 'home') {
-      setViewMode('home');
-      window.history.pushState(null, '', '/#kontak');
-      setTimeout(() => {
-        const formEl = document.getElementById('form-pendaftaran');
-        if (formEl) {
-          const offsetPosition = formEl.getBoundingClientRect().top + window.pageYOffset - 88;
-          window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
-        }
-      }, 80);
-      return;
-    }
-
-    const formEl = document.getElementById('form-pendaftaran');
-    if (formEl) {
-      const offsetPosition = formEl.getBoundingClientRect().top + window.pageYOffset - 88;
-      window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
-    }
-  };
-
-  // Dedicated Hidden Admin Route (/admin) — completely isolated from public visitor UI
+  // Protected Admin Route (/admin or #admin)
   if (viewMode === 'admin') {
     return <AdminDashboardPage onBackHome={() => scrollToSection('beranda')} />;
   }
@@ -233,10 +199,10 @@ function AppContent() {
         </div>
       )}
 
-      {/* Clean Public Navbar (Zero Admin Triggers) */}
       <Navbar
         activeSection={activeSection}
         onNavigate={scrollToSection}
+        onOpenAdmin={openAdminPage}
         solidSurface={viewMode !== 'home'}
       />
 
@@ -269,29 +235,42 @@ function AppContent() {
         </main>
       ) : (
         <main className="flex-grow">
+          {/* 1. Hero */}
           <HeroSection onNavigate={scrollToSection} />
-          <HeroSliderBanner onNavigate={scrollToSection} />
-          <InfoUmrohHajiSection
-            onSelectTopic={handleSelectPackageTopic}
-            onOpenPanduan={openPanduanPage}
-            onOpenFasilitas={openFasilitasPage}
-          />
-          <AboutSection onNavigate={scrollToSection} />
-          <TipsArtikelSection onOpenArticle={openArticleDetail} onOpenBlog={openBlogPage} />
-          <LokasiKonsultasiSection onNavigate={scrollToSection} />
-          <section id="kontak">
-            <KontakSection preselectedTopic={selectedConsultTopic} />
-            <TemukanLokasiSection quotaExceeded={quotaExceeded} />
+
+          {/* 2. Layanan (Hotel Makkah, Hotel Madinah, Taxi Makkah, Taxi Madinah) */}
+          <LayananHighlightSection onSelectCategory={() => scrollToSection('galeri')} />
+
+          {/* 3. Banner (Booking Hotel & Taxi 24 Jam) */}
+          <BannerBookingSection />
+
+          {/* 4. Galeri (Slider HOTEL dan TAXI 3 Foto Sekaligus + Tombol Panah Kanan/Kiri + Profil H ASHRAF B) */}
+          <section
+            id="galeri"
+            className="py-16 sm:py-24 bg-[#F7F7F5] border-b border-[#E5E5E5]"
+          >
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#9E7F43] block mb-2">
+                  Galeri Dokumentasi
+                </span>
+                <h2 className="font-serif-luxury text-3xl sm:text-5xl font-bold text-[#0D0D0D] leading-tight text-balance">
+                  Galeri Hotel &amp; Armada Taxi
+                </h2>
+                <div className="w-16 h-px bg-[#C8A96A] mx-auto mt-5" />
+              </div>
+
+              <BookingHotelTaxiCard />
+            </div>
           </section>
+
+          {/* 5. Layanan Unggulan */}
+          <LayananUnggulanSection />
         </main>
       )}
 
-      {/* Clean Public Footer (Zero Admin Triggers) */}
-      <Footer
-        onNavigate={scrollToSection}
-        onOpenPanduan={openPanduanPage}
-        onOpenBlog={openBlogPage}
-      />
+      {/* 6. Footer (Kontak, Informasi & Media Sosial) */}
+      <Footer onNavigate={scrollToSection} />
 
       <FloatingWhatsApp />
       <ScrollToTop />

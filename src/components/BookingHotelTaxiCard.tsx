@@ -182,7 +182,12 @@ export const BookingHotelTaxiCard: React.FC = () => {
     index: number;
   } | null>(null);
 
-  const waHref = `https://wa.me/${siteConfig.hotelTaxiWhatsappNumber}`;
+  const partnerWaDigits =
+    (siteConfig.hotelTaxiWhatsappNumber || '966567744379').replace(/\D/g, '') || '966567744379';
+  const partnerName = siteConfig.hotelTaxiContactName || 'H ASHRAF B';
+  const waHref = `https://wa.me/${partnerWaDigits}?text=${encodeURIComponent(
+    `Assalamu'alaikum ${partnerName}, saya ingin booking Hotel / Taxi Makkah–Madinah melalui ${siteConfig.brandName}.`
+  )}`;
   const servicePoints = (siteConfig.hotelTaxiServices || '')
     .split('\n')
     .map((line) => line.trim())

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, MessageCircle } from 'lucide-react';
+import { Menu, X, MessageCircle, Lock } from 'lucide-react';
 import { SectionId } from '../types';
 import { useCms } from '../context/CmsContext';
 import { BrandLogo } from './BrandLogo';
@@ -7,20 +7,24 @@ import { BrandLogo } from './BrandLogo';
 interface NavbarProps {
   activeSection: SectionId;
   onNavigate: (id: SectionId) => void;
+  onOpenAdmin?: () => void;
   solidSurface?: boolean;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeSection,
   onNavigate,
+  onOpenAdmin,
   solidSurface = false,
 }) => {
   const { siteConfig } = useCms();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const waHref = `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(
-    siteConfig.whatsappDefaultMessage
+  const partnerWaDigits =
+    (siteConfig.hotelTaxiWhatsappNumber || '966567744379').replace(/\D/g, '') || '966567744379';
+  const waHref = `https://wa.me/${partnerWaDigits}?text=${encodeURIComponent(
+    `Assalamu'alaikum ${siteConfig.hotelTaxiContactName || 'H ASHRAF B'}, saya ingin booking layanan Hotel / Taxi melalui ${siteConfig.brandName}.`
   )}`;
 
   useEffect(() => {
@@ -69,7 +73,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             />
           </button>
 
-          {/* Simple Navigation Menu */}
+          {/* Clean Navigation Links */}
           <nav className="hidden md:flex items-center gap-8" aria-label="Navigasi Utama">
             {navLinks.map((link) => {
               const isActive = activeSection === link.id;
@@ -97,8 +101,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             })}
           </nav>
 
-          {/* Right Actions: WhatsApp + Mobile Menu */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          {/* Right Actions: WhatsApp, Mobile Menu & Discreet Hidden Admin Lock */}
+          <div className="flex items-center gap-2 shrink-0">
             <a
               href={waHref}
               target="_blank"
@@ -125,6 +129,21 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
+
+            {onOpenAdmin && (
+              <button
+                type="button"
+                onClick={onOpenAdmin}
+                aria-label="Akses Pengelola"
+                className={`p-2 rounded-full transition-opacity duration-300 opacity-25 hover:opacity-100 focus:opacity-100 focus:outline-none ${
+                  useSolidHeader
+                    ? 'text-[#0D0D0D]/60 hover:text-[#0D0D0D]'
+                    : 'text-white/60 hover:text-[#DFC793]'
+                }`}
+              >
+                <Lock className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -157,7 +176,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="w-full flex items-center justify-center gap-2 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-white bg-[#0D0D0D] border border-[#C8A96A] rounded-full hover:bg-[#222222] transition-all"
             >
               <MessageCircle className="w-4 h-4 text-[#DFC793]" />
-              <span>Chat WhatsApp: {siteConfig.whatsappDisplay}</span>
+              <span>Booking WA: {siteConfig.hotelTaxiWhatsappDisplay || '+966 56 774 4379'}</span>
             </a>
           </div>
         </div>
