@@ -2,9 +2,11 @@ export type SectionId =
   | 'beranda'
   | 'profil'
   | 'layanan'
+  | 'banner'
   | 'galeri'
   | 'galeri-hotel'
   | 'galeri-taxi'
+  | 'layanan-unggulan'
   | 'booking-kontak'
   | 'kontak';
 

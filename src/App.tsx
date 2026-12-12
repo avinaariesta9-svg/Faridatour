@@ -2,12 +2,10 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { SectionId } from './types';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/sections/HeroSection';
-import { AboutSection } from './components/sections/AboutSection';
 import { LayananHighlightSection } from './components/sections/LayananHighlightSection';
-import { LayananUnggulanSection } from './components/sections/LayananUnggulanSection';
-import { BookingHotelTaxiCard } from './components/BookingHotelTaxiCard';
 import { BannerBookingSection } from './components/sections/BannerBookingSection';
-import { KontakSection } from './components/sections/KontakSection';
+import { BookingHotelTaxiCard } from './components/BookingHotelTaxiCard';
+import { LayananUnggulanSection } from './components/sections/LayananUnggulanSection';
 import { AdminDashboardPage } from './components/admin/AdminDashboardPage';
 import { Footer } from './components/Footer';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
@@ -27,11 +25,11 @@ function parseRouteFromLocation(): {
   if (pathname === '/admin' || pathname.startsWith('/admin/') || hash === '#admin') {
     return { view: 'admin', section: 'beranda' };
   }
-  if (hash === '#profil' || hash === '#profil-singkat') {
-    return { view: 'home', section: 'profil' };
-  }
-  if (hash === '#layanan' || hash === '#layanan-unggulan') {
+  if (hash === '#layanan') {
     return { view: 'home', section: 'layanan' };
+  }
+  if (hash === '#banner') {
+    return { view: 'home', section: 'banner' };
   }
   if (hash === '#galeri-hotel') {
     return { view: 'home', section: 'galeri-hotel' };
@@ -42,10 +40,13 @@ function parseRouteFromLocation(): {
   if (hash === '#galeri') {
     return { view: 'home', section: 'galeri' };
   }
-  if (hash === '#booking-kontak' || hash === '#banner') {
+  if (hash === '#layanan-unggulan') {
+    return { view: 'home', section: 'layanan-unggulan' };
+  }
+  if (hash === '#booking-kontak') {
     return { view: 'home', section: 'booking-kontak' };
   }
-  if (hash === '#kontak' || hash === '#form-pendaftaran') {
+  if (hash === '#kontak') {
     return { view: 'home', section: 'kontak' };
   }
   return { view: 'home', section: 'beranda' };
@@ -94,17 +95,17 @@ function AppContent() {
     };
   }, []);
 
-  // Scroll spy across the single vertical page
+  // Scroll spy across the 6 sections
   useEffect(() => {
     if (viewMode !== 'home') return;
 
     const sectionIds: SectionId[] = [
       'beranda',
-      'profil',
       'layanan',
+      'banner',
       'galeri-hotel',
       'galeri-taxi',
-      'booking-kontak',
+      'layanan-unggulan',
       'kontak',
     ];
 
@@ -151,14 +152,13 @@ function AppContent() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Protected Admin Route (/admin or #admin)
+  // Hidden Protected Admin Route (/admin or #admin)
   if (viewMode === 'admin') {
     return <AdminDashboardPage onBackHome={() => scrollToSection('beranda')} />;
   }
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#111111]">
-      {/* 1. Header dan Logo Farida Tour Travel */}
       <Navbar
         activeSection={activeSection}
         onNavigate={scrollToSection}
@@ -167,15 +167,16 @@ function AppContent() {
       />
 
       <main className="flex-grow">
-        {/* 2. Hero Section / Banner Utama */}
+        {/* 1. Hero */}
         <HeroSection onNavigate={scrollToSection} />
 
-        {/* 3. Profil dan Layanan Travel */}
-        <AboutSection onNavigate={scrollToSection} />
+        {/* 2. Layanan (Hotel Makkah, Hotel Madinah, Taxi Makkah, Taxi Madinah) */}
         <LayananHighlightSection onSelectTarget={(targetId) => scrollToSection(targetId)} />
-        <LayananUnggulanSection />
 
-        {/* 4 & 5. Galeri Hotel Makkah & Madinah, Galeri Armada Taxi, dan Mitra Booking H ASHRAF B */}
+        {/* 3. Banner (Booking Hotel & Taxi 24 Jam) */}
+        <BannerBookingSection />
+
+        {/* 4. Galeri (Slider HOTEL & TAXI 3 Foto Sekaligus + Tombol Panah Kanan/Kiri + Profil H ASHRAF B) */}
         <section
           id="galeri"
           className="scroll-mt-20 py-16 sm:py-24 bg-[#F7F7F5] border-b border-[#E5E5E5]"
@@ -195,12 +196,11 @@ function AppContent() {
           </div>
         </section>
 
-        {/* 6. Informasi Booking dan Kontak WhatsApp */}
-        <BannerBookingSection />
-        <KontakSection />
+        {/* 5. Layanan Unggulan */}
+        <LayananUnggulanSection />
       </main>
 
-      {/* 7. Footer */}
+      {/* 6. Footer (Kontak, Informasi & Media Sosial) */}
       <Footer onNavigate={scrollToSection} />
 
       <FloatingWhatsApp />

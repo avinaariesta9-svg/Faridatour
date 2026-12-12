@@ -30,16 +30,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
     siteConfig.whatsappDefaultMessage
   )}`;
 
-  const scrollToElement = (elementId: string, sectionFallback: SectionId) => {
-    const el = document.getElementById(elementId);
-    if (el) {
-      const y = el.getBoundingClientRect().top + window.pageYOffset - 76;
-      window.scrollTo({ top: y, behavior: 'smooth' });
-      return;
-    }
-    onNavigate(sectionFallback);
-  };
-
   return (
     <footer
       id="kontak"
@@ -119,10 +109,19 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <li>
                 <button
                   type="button"
-                  onClick={() => onNavigate('profil')}
+                  onClick={() => onNavigate('layanan')}
                   className="hover:text-[#DFC793] transition-colors text-left"
                 >
-                  Profil &amp; Layanan
+                  Layanan Hotel &amp; Taxi
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('banner')}
+                  className="hover:text-[#DFC793] transition-colors text-left"
+                >
+                  Booking 24 Jam
                 </button>
               </li>
               <li>
@@ -146,10 +145,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <li>
                 <button
                   type="button"
-                  onClick={() => onNavigate('booking-kontak')}
+                  onClick={() => onNavigate('layanan-unggulan')}
                   className="hover:text-[#DFC793] transition-colors text-left"
                 >
-                  Booking &amp; WhatsApp
+                  Layanan Unggulan
                 </button>
               </li>
             </ul>
