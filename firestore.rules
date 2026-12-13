@@ -24,24 +24,18 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isVerified() {
-      return isSignedIn() && request.auth.token.email_verified == true;
-    }
-
     function isPrimaryAdmin() {
-      return isVerified() && request.auth.token.email == 'fareda54254@gmail.com';
+      return isSignedIn()
+        && request.auth.token.email == 'fareda54254@gmail.com'
+        && request.auth.token.firebase.sign_in_provider in ['password', 'google.com'];
     }
 
     function isBootstrappedAdmin() {
-      return isPrimaryAdmin() || (
-        isVerified() && request.auth.token.email == 'avinaariesta9@gmail.com'
-      );
+      return isPrimaryAdmin();
     }
 
     function isAdmin() {
-      return isBootstrappedAdmin() || (
-        isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
+      return isPrimaryAdmin();
     }
 
     function isValidString(val, minLen, maxLen) {

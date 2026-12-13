@@ -6,9 +6,8 @@ import {
   ShieldCheck,
   AlertCircle,
   LogOut,
-  MailCheck,
+  CheckCircle2,
   ArrowLeft,
-  RefreshCw,
   UserPlus,
   KeyRound,
 } from 'lucide-react';
@@ -25,14 +24,11 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
   const {
     currentUser,
     isAdmin,
-    needsEmailVerification,
     loginWithAdminId,
     loginWithGoogle,
     registerAdminAccount,
     resetAdminPassword,
     logoutAdmin,
-    sendAdminVerificationEmail,
-    refreshAdminSession,
   } = useCms();
 
   const [tabMode, setTabMode] = useState<AuthTabMode>('login');
@@ -51,16 +47,16 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
       code === 'auth/wrong-password' ||
       code === 'auth/user-not-found'
     ) {
-      return 'Email atau password admin tidak sesuai, atau akun belum terdaftar di Firebase Authentication. Jika akun belum dibuat, pilih tab "Aktivasi Akun" untuk membuat password baru.';
+      return 'Email atau password admin tidak sesuai, atau akun belum diaktifkan. Jika belum memiliki password, klik tab "Aktivasi Akun" untuk membuat password baru dan langsung aktif.';
     }
     if (code === 'auth/email-already-in-use') {
-      return 'Email admin ini sudah terdaftar di Firebase Authentication. Silakan kembali ke tab "Masuk Admin" atau klik "Lupa Password" untuk mengatur ulang kata sandi.';
+      return 'Email admin ini sudah terdaftar dan aktif di Firebase Authentication. Silakan kembali ke tab "Masuk Admin" atau klik "Lupa Password?".';
     }
     if (code === 'auth/weak-password') {
       return 'Password terlalu lemah. Gunakan minimal 8 karakter dengan kombinasi huruf dan angka.';
     }
     if (code === 'auth/invalid-email') {
-      return 'Format email tidak valid. Masukkan alamat email admin yang benar.';
+      return 'Format email tidak valid. Masukkan email admin utama yang benar.';
     }
     if (code === 'auth/missing-password') {
       return 'Mohon masukkan password admin.';
@@ -69,7 +65,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
       return 'Akun admin ini sedang dinonaktifkan pada Firebase Authentication.';
     }
     if (code === 'auth/operation-not-allowed') {
-      return 'Metode login Email & Password belum diaktifkan pada Firebase Console (Authentication -> Sign-in method). Anda dapat langsung menggunakan tombol "Masuk dengan Google Admin".';
+      return 'Metode login Email & Password belum diaktifkan pada Firebase Console (Authentication -> Sign-in method). Anda juga dapat masuk melalui tombol "Masuk dengan Google Admin".';
     }
     if (code === 'auth/network-request-failed') {
       return 'Koneksi internet atau Firebase terganggu. Periksa jaringan Anda lalu coba kembali.';
@@ -78,7 +74,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
       return 'Jendela login Google ditutup sebelum proses masuk selesai.';
     }
     if (code === 'auth/popup-blocked') {
-      return 'Pop-up login Google diblokir oleh browser. Izinkan pop-up atau masuk menggunakan Email & Password.';
+      return 'Pop-up login Google diblokir oleh browser. Gunakan form Email & Password di atas untuk masuk langsung di Android maupun desktop.';
     }
     if (code === 'auth/unauthorized-domain') {
       return 'Domain website ini belum terdaftar di Authorized Domains pada Firebase Authentication Console.';
@@ -93,14 +89,19 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
     e.preventDefault();
     setErrorMsg(null);
     setInfoMsg(null);
-    if (!adminEmail.trim() || !password) {
+    const cleanEmail = adminEmail.trim().toLowerCase();
+    if (!cleanEmail || !password) {
       setErrorMsg('Mohon masukkan email dan password admin.');
+      return;
+    }
+    if (cleanEmail !== PRIMARY_ADMIN_EMAIL) {
+      setErrorMsg(`Akses dashboard dibatasi hanya untuk email admin utama (${PRIMARY_ADMIN_EMAIL}).`);
       return;
     }
 
     setLoading(true);
     try {
-      await loginWithAdminId(adminEmail, password);
+      await loginWithAdminId(cleanEmail, password);
     } catch (err) {
       setErrorMsg(mapAuthError(err));
     } finally {
@@ -112,8 +113,13 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
     e.preventDefault();
     setErrorMsg(null);
     setInfoMsg(null);
-    if (!adminEmail.trim()) {
-      setErrorMsg('Mohon masukkan email admin resmi.');
+    const cleanEmail = adminEmail.trim().toLowerCase();
+    if (!cleanEmail) {
+      setErrorMsg('Mohon masukkan email admin utama.');
+      return;
+    }
+    if (cleanEmail !== PRIMARY_ADMIN_EMAIL) {
+      setErrorMsg(`Aktivasi dibatasi hanya untuk email admin utama (${PRIMARY_ADMIN_EMAIL}).`);
       return;
     }
     if (password.length < 8) {
@@ -127,10 +133,8 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
 
     setLoading(true);
     try {
-      await registerAdminAccount(adminEmail, password);
-      setInfoMsg(
-        `Akun ${adminEmail.trim().toLowerCase()} berhasil dibuat di Firebase Authentication. Silakan buka kotak masuk email Anda dan klik tautan verifikasi untuk masuk ke Dashboard Admin.`
-      );
+      await registerAdminAccount(cleanEmail, password);
+      setInfoMsg('Aktivasi akun berhasil! Mengarahkan Anda ke Dashboard Admin...');
       setPassword('');
       setConfirmPassword('');
     } catch (err) {
@@ -143,16 +147,21 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
   const handleResetPassword = async () => {
     setErrorMsg(null);
     setInfoMsg(null);
-    if (!adminEmail.trim() || !adminEmail.includes('@')) {
+    const cleanEmail = adminEmail.trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
       setErrorMsg('Masukkan email admin terlebih dahulu untuk mengirim tautan reset password.');
+      return;
+    }
+    if (cleanEmail !== PRIMARY_ADMIN_EMAIL) {
+      setErrorMsg(`Reset password di portal ini hanya untuk email admin utama (${PRIMARY_ADMIN_EMAIL}).`);
       return;
     }
 
     setLoading(true);
     try {
-      await resetAdminPassword(adminEmail);
+      await resetAdminPassword(cleanEmail);
       setInfoMsg(
-        `Tautan atur ulang password telah dikirim ke ${adminEmail.trim().toLowerCase()}. Periksa inbox atau folder spam email Anda.`
+        `Tautan atur ulang password telah dikirim ke ${cleanEmail}.`
       );
     } catch (err) {
       setErrorMsg(mapAuthError(err));
@@ -167,40 +176,6 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
     setLoading(true);
     try {
       await loginWithGoogle();
-    } catch (err) {
-      setErrorMsg(mapAuthError(err));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSendVerification = async () => {
-    setErrorMsg(null);
-    setInfoMsg(null);
-    setLoading(true);
-    try {
-      await sendAdminVerificationEmail();
-      setInfoMsg(
-        'Email verifikasi telah dikirim. Setelah klik tautan verifikasi di kotak masuk, tekan tombol "Muat Ulang Status".'
-      );
-    } catch (err) {
-      setErrorMsg(mapAuthError(err));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleRefreshSession = async () => {
-    setErrorMsg(null);
-    setInfoMsg(null);
-    setLoading(true);
-    try {
-      const allowed = await refreshAdminSession();
-      if (!allowed) {
-        setInfoMsg(
-          'Status akun telah diperbarui. Jika baru saja memverifikasi email, pastikan tautan verifikasi sudah diklik atau akun terdaftar sebagai admin.'
-        );
-      }
     } catch (err) {
       setErrorMsg(mapAuthError(err));
     } finally {
@@ -244,7 +219,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
 
             {infoMsg && (
               <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs flex items-start gap-2.5">
-                <MailCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                 <span className="leading-relaxed">{infoMsg}</span>
               </div>
             )}
@@ -256,59 +231,26 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
                   <strong className="text-[#063B2C] text-sm break-all">
                     {currentUser.email || currentUser.uid}
                   </strong>
-                  <span className="text-[11px] text-[#5C6F67] block mt-1 break-all">
-                    UID: {currentUser.uid}
-                  </span>
                 </div>
 
-                {needsEmailVerification ? (
-                  <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 leading-relaxed">
-                    Email akun ini belum terverifikasi di Firebase Authentication. Klik tautan verifikasi pada kotak masuk email{' '}
-                    <strong>{currentUser.email}</strong> lalu tekan{' '}
-                    <strong>&ldquo;Muat Ulang Status&rdquo;</strong>, atau masuk langsung menggunakan Google Admin.
-                  </div>
-                ) : (
-                  <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-900 leading-relaxed">
-                    Akun ini tidak memiliki hak akses administrator CMS. Pengunjung biasa tidak dapat membuka dashboard admin.
-                  </div>
-                )}
-
-                <div className="flex flex-col gap-2">
-                  {needsEmailVerification && (
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        disabled={loading}
-                        onClick={handleSendVerification}
-                        className="flex-1 min-h-[42px] px-4 py-2.5 bg-[#042F24] text-[#DFC793] border border-[#C8A96A] rounded-full font-semibold hover:bg-[#064E3B] transition-all disabled:opacity-60"
-                      >
-                        Kirim Ulang Verifikasi
-                      </button>
-                      <button
-                        type="button"
-                        disabled={loading}
-                        onClick={handleRefreshSession}
-                        className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2.5 bg-white text-[#063B2C] border border-[#C8A96A] rounded-full font-semibold hover:bg-[#FAF8F3] transition-all disabled:opacity-60"
-                      >
-                        <RefreshCw className="w-3.5 h-3.5" />
-                        <span>Muat Ulang Status</span>
-                      </button>
-                    </div>
-                  )}
-                  <button
-                    type="button"
-                    disabled={loading}
-                    onClick={handleLogout}
-                    className="inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2.5 border border-[#C8A96A]/60 text-[#063B2C] bg-white rounded-full font-semibold hover:bg-[#FAF8F3] transition-colors disabled:opacity-60"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span>Keluar / Ganti Akun</span>
-                  </button>
+                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-900 leading-relaxed">
+                  Akses dashboard ditolak. Dashboard Admin hanya dapat diakses oleh email admin utama:{' '}
+                  <strong className="break-all">{PRIMARY_ADMIN_EMAIL}</strong>.
                 </div>
+
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={handleLogout}
+                  className="w-full inline-flex items-center justify-center gap-1.5 min-h-[46px] px-4 py-2.5 border border-[#C8A96A]/60 text-[#063B2C] bg-white rounded-full font-semibold hover:bg-[#FAF8F3] transition-colors disabled:opacity-60 touch-manipulation"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Keluar &amp; Masuk dengan {PRIMARY_ADMIN_EMAIL}</span>
+                </button>
               </div>
             ) : (
               <>
-                {/* Mode Toggle: Login vs Aktivasi Akun Pemilik */}
+                {/* Mode Toggle: Login vs Aktivasi Akun Langsung Aktif */}
                 <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#FAF8F3] rounded-2xl border border-[#E5DEC9]">
                   <button
                     type="button"
@@ -317,7 +259,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
                       setErrorMsg(null);
                       setInfoMsg(null);
                     }}
-                    className={`py-2.5 px-3 rounded-xl text-xs font-semibold transition-all ${
+                    className={`min-h-[42px] py-2.5 px-3 rounded-xl text-xs font-semibold transition-all touch-manipulation ${
                       tabMode === 'login'
                         ? 'bg-[#042F24] text-[#DFC793] shadow-2xs'
                         : 'text-[#5C6F67] hover:text-[#063B2C]'
@@ -335,7 +277,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
                         setAdminEmail(PRIMARY_ADMIN_EMAIL);
                       }
                     }}
-                    className={`py-2.5 px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all ${
+                    className={`min-h-[42px] py-2.5 px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all touch-manipulation ${
                       tabMode === 'activate'
                         ? 'bg-[#042F24] text-[#DFC793] shadow-2xs'
                         : 'text-[#5C6F67] hover:text-[#063B2C]'
@@ -350,17 +292,21 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
                   <form onSubmit={handlePasswordLogin} className="space-y-4">
                     <div>
                       <label className="block text-xs font-semibold text-[#063B2C] mb-1.5">
-                        Email Admin
+                        Email Admin Utama
                       </label>
                       <input
                         type="email"
                         inputMode="email"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        enterKeyHint="next"
                         required
                         autoComplete="username"
-                        placeholder="fareda54254@gmail.com"
+                        placeholder={PRIMARY_ADMIN_EMAIL}
                         value={adminEmail}
                         onChange={(e) => setAdminEmail(e.target.value)}
-                        className="w-full px-4 py-3.5 text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9] focus:outline-none focus:border-[#064E3B] focus:bg-white transition-colors"
+                        className="w-full px-4 py-3.5 text-base sm:text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9] focus:outline-none focus:border-[#064E3B] focus:bg-white transition-colors"
                       />
                     </div>
 
@@ -373,7 +319,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
                           type="button"
                           disabled={loading}
                           onClick={handleResetPassword}
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8A6D34] hover:text-[#063B2C] transition-colors disabled:opacity-60"
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8A6D34] hover:text-[#063B2C] transition-colors disabled:opacity-60 py-1 touch-manipulation"
                         >
                           <KeyRound className="w-3 h-3" />
                           <span>Lupa Password?</span>
@@ -382,17 +328,20 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
                       <div className="relative">
                         <input
                           type={showPassword ? 'text' : 'password'}
+                          autoCapitalize="none"
+                          autoCorrect="off"
+                          enterKeyHint="done"
                           required
                           autoComplete="current-password"
                           placeholder="Masukkan password admin"
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
-                          className="w-full px-4 py-3.5 pr-12 text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9] focus:outline-none focus:border-[#064E3B] focus:bg-white transition-colors"
+                          className="w-full px-4 py-3.5 pr-12 text-base sm:text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9] focus:outline-none focus:border-[#064E3B] focus:bg-white transition-colors"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword((prev) => !prev)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-[#5C6F67] hover:text-[#063B2C]"
+                          className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-[#5C6F67] hover:text-[#063B2C] touch-manipulation"
                           aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
                         >
                           {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -403,15 +352,15 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full min-h-[48px] py-3.5 bg-[#042F24] hover:bg-[#064E3B] text-white border border-[#C8A96A] font-bold text-xs uppercase tracking-widest rounded-full transition-all shadow-sm disabled:opacity-60"
+                      className="w-full min-h-[48px] py-3.5 bg-[#042F24] hover:bg-[#064E3B] text-white border border-[#C8A96A] font-bold text-xs uppercase tracking-widest rounded-full transition-all shadow-sm disabled:opacity-60 touch-manipulation"
                     >
                       {loading ? 'Memeriksa Akun Firebase...' : 'Masuk Dashboard Admin'}
                     </button>
                   </form>
                 ) : (
                   <form onSubmit={handleActivateAdmin} className="space-y-4">
-                    <div className="p-3 rounded-xl bg-[#FAF8F3] border border-[#E5DEC9] text-[11px] text-[#4E615A] leading-relaxed">
-                      Jika email admin utama belum pernah dibuatkan password di Firebase Authentication, buat password Anda sendiri di sini lalu verifikasi melalui email.
+                    <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-[11px] text-emerald-950 leading-relaxed">
+                      Buat password untuk email admin utama (<strong>{PRIMARY_ADMIN_EMAIL}</strong>). Akun langsung aktif dan Anda otomatis diarahkan ke Dashboard Admin tanpa perlu membuka Gmail.
                     </div>
 
                     <div>
@@ -421,12 +370,16 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
                       <input
                         type="email"
                         inputMode="email"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        enterKeyHint="next"
                         required
                         autoComplete="username"
                         placeholder={PRIMARY_ADMIN_EMAIL}
                         value={adminEmail}
                         onChange={(e) => setAdminEmail(e.target.value)}
-                        className="w-full px-4 py-3.5 text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9] focus:outline-none focus:border-[#064E3B] focus:bg-white transition-colors"
+                        className="w-full px-4 py-3.5 text-base sm:text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9] focus:outline-none focus:border-[#064E3B] focus:bg-white transition-colors"
                       />
                     </div>
 
@@ -437,18 +390,21 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
                       <div className="relative">
                         <input
                           type={showPassword ? 'text' : 'password'}
+                          autoCapitalize="none"
+                          autoCorrect="off"
+                          enterKeyHint="next"
                           required
                           minLength={8}
                           autoComplete="new-password"
                           placeholder="Tentukan password admin Anda"
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
-                          className="w-full px-4 py-3.5 pr-12 text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9] focus:outline-none focus:border-[#064E3B] focus:bg-white transition-colors"
+                          className="w-full px-4 py-3.5 pr-12 text-base sm:text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9] focus:outline-none focus:border-[#064E3B] focus:bg-white transition-colors"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword((prev) => !prev)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-[#5C6F67] hover:text-[#063B2C]"
+                          className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-[#5C6F67] hover:text-[#063B2C] touch-manipulation"
                           aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
                         >
                           {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -462,22 +418,25 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
                       </label>
                       <input
                         type={showPassword ? 'text' : 'password'}
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        enterKeyHint="done"
                         required
                         minLength={8}
                         autoComplete="new-password"
                         placeholder="Ulangi password baru"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
-                        className="w-full px-4 py-3.5 text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9] focus:outline-none focus:border-[#064E3B] focus:bg-white transition-colors"
+                        className="w-full px-4 py-3.5 text-base sm:text-sm bg-[#FAF8F3] rounded-xl border border-[#E5DEC9] focus:outline-none focus:border-[#064E3B] focus:bg-white transition-colors"
                       />
                     </div>
 
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full min-h-[48px] py-3.5 bg-[#042F24] hover:bg-[#064E3B] text-white border border-[#C8A96A] font-bold text-xs uppercase tracking-widest rounded-full transition-all shadow-sm disabled:opacity-60"
+                      className="w-full min-h-[48px] py-3.5 bg-[#042F24] hover:bg-[#064E3B] text-white border border-[#C8A96A] font-bold text-xs uppercase tracking-widest rounded-full transition-all shadow-sm disabled:opacity-60 touch-manipulation"
                     >
-                      {loading ? 'Mendaftarkan Akun...' : 'Daftarkan & Kirim Verifikasi'}
+                      {loading ? 'Mengaktifkan Akun Admin...' : 'Aktifkan & Masuk Dashboard'}
                     </button>
                   </form>
                 )}
@@ -494,10 +453,10 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
                   type="button"
                   disabled={loading}
                   onClick={handleGoogleLogin}
-                  className="w-full min-h-[46px] py-3 bg-white hover:bg-[#FAF8F3] text-[#063B2C] border border-[#C8A96A]/70 font-semibold text-xs rounded-full transition-all shadow-2xs flex items-center justify-center gap-2 disabled:opacity-60"
+                  className="w-full min-h-[48px] py-3 bg-white hover:bg-[#FAF8F3] text-[#063B2C] border border-[#C8A96A]/70 font-semibold text-xs rounded-full transition-all shadow-2xs flex items-center justify-center gap-2 disabled:opacity-60 touch-manipulation"
                 >
                   <ShieldCheck className="w-4 h-4 text-[#9E7F43]" />
-                  <span>Masuk dengan Google Admin ({PRIMARY_ADMIN_EMAIL})</span>
+                  <span>Masuk dengan Google ({PRIMARY_ADMIN_EMAIL})</span>
                 </button>
               </>
             )}
@@ -508,7 +467,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
           <button
             type="button"
             onClick={onBackHome}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4E615A] hover:text-[#063B2C] transition-colors py-2 px-4"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4E615A] hover:text-[#063B2C] transition-colors py-2.5 px-4 touch-manipulation"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Kembali ke Halaman Utama</span>

@@ -66,7 +66,8 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     currentUser,
     isAdmin,
     isPrimaryAdmin,
-    isBootstrappedAdmin,
+    adminNotice,
+    clearAdminNotice,
     logoutAdmin,
     changeAdminPassword,
     saveSiteConfig,
@@ -82,7 +83,6 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     seedDefaultServicesToCms,
     seedDefaultArticlesToCms,
     seedDefaultGalleryToCms,
-    grantAdminByUid,
   } = useCms();
 
   const [activeTab, setActiveTab] = useState<AdminTab>('galeri');
@@ -124,12 +124,17 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   const [currentPw, setCurrentPw] = useState('');
   const [newPw, setNewPw] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
-  const [newAdminUid, setNewAdminUid] = useState('');
-  const [newAdminEmail, setNewAdminEmail] = useState('');
 
   useEffect(() => {
     setConfigDraft(siteConfig);
   }, [siteConfig]);
+
+  useEffect(() => {
+    if (isAdmin && adminNotice) {
+      setStatusBanner({ type: 'success', text: adminNotice });
+      clearAdminNotice();
+    }
+  }, [isAdmin, adminNotice, clearAdminNotice]);
 
   useEffect(() => {
     return () => {
@@ -613,22 +618,6 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
       setNewPw('');
       setConfirmPw('');
       showSuccess('Password admin berhasil diperbarui di Firebase Authentication.');
-    } catch (err) {
-      showError(err);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleGrantAdmin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    setStatusBanner(null);
-    try {
-      await grantAdminByUid(newAdminUid, newAdminEmail);
-      setNewAdminUid('');
-      setNewAdminEmail('');
-      showSuccess('UID Admin baru berhasil didaftarkan.');
     } catch (err) {
       showError(err);
     } finally {
@@ -2690,7 +2679,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                 <div>
                   <span className="text-[#5C6F67]">Peran Otorisasi: </span>
                   <strong className="text-[#8A6D34]">
-                    {isPrimaryAdmin ? 'Admin Utama (Primary Admin)' : 'Administrator CMS'}
+                    {isPrimaryAdmin ? 'Admin Utama (Akses Penuh)' : 'Admin Utama'}
                   </strong>
                 </div>
                 <div>
@@ -2698,43 +2687,12 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                   <code className="text-[#063B2C]">{currentUser?.uid}</code>
                 </div>
                 <div>
-                  <span className="text-[#5C6F67]">Status Verifikasi Email: </span>
+                  <span className="text-[#5C6F67]">Status Akun Admin: </span>
                   <strong className="text-emerald-700">
-                    {currentUser?.emailVerified ? 'Terverifikasi' : 'Belum Terverifikasi'}
+                    Aktif (Langsung Terotorisasi)
                   </strong>
                 </div>
               </div>
-
-              {isBootstrappedAdmin && (
-                <form onSubmit={handleGrantAdmin} className="space-y-3 pt-4 border-t border-[#E5DEC9]">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#9E7F43]">
-                    Daftarkan UID Admin Tambahan (Misal: Akun ID Admin)
-                  </h3>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Firebase Auth UID"
-                    value={newAdminUid}
-                    onChange={(e) => setNewAdminUid(e.target.value)}
-                    className="w-full px-3.5 py-2 text-xs bg-[#FAF8F3] rounded-xl border border-[#E5DEC9]"
-                  />
-                  <input
-                    type="email"
-                    required
-                    placeholder="Email akun admin"
-                    value={newAdminEmail}
-                    onChange={(e) => setNewAdminEmail(e.target.value)}
-                    className="w-full px-3.5 py-2 text-xs bg-[#FAF8F3] rounded-xl border border-[#E5DEC9]"
-                  />
-                  <button
-                    type="submit"
-                    disabled={busy}
-                    className="px-5 py-2.5 bg-[#064E3B] text-white text-xs font-bold rounded-full hover:brightness-110"
-                  >
-                    Tambahkan Admin CMS
-                  </button>
-                </form>
-              )}
             </div>
           </div>
         )}
