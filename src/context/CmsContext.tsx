@@ -8,6 +8,7 @@ import {
   updatePassword,
   EmailAuthProvider,
   reauthenticateWithCredential,
+  sendEmailVerification,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
 } from 'firebase/auth';
@@ -52,7 +53,7 @@ import {
 import { ArticleItem } from '../data/articles';
 
 const VALID_ID_REGEX = /^[a-zA-Z0-9_-]+$/;
-export const PRIMARY_ADMIN_EMAIL = 'fareda54254@gmail.com';
+export const PRIMARY_ADMIN_EMAIL = 'faridatour186@gmail.com';
 
 function sanitizeId(raw: string, fallbackPrefix = 'item'): string {
   const cleaned = raw
@@ -284,7 +285,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     async (user: User): Promise<boolean> => {
       try {
         const emailLower = (user.email || '').trim().toLowerCase();
-        if (emailLower === PRIMARY_ADMIN_EMAIL) {
+        if (user.emailVerified && emailLower === PRIMARY_ADMIN_EMAIL) {
           void ensureBootstrappedAdminDoc(user, emailLower);
           return true;
         }
@@ -393,7 +394,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const cleanEmail = email.trim().toLowerCase();
     if (cleanEmail !== PRIMARY_ADMIN_EMAIL) {
       throw new Error(
-        `Akses dibatasi. Hanya email admin utama (${PRIMARY_ADMIN_EMAIL}) yang dapat diaktifkan.`
+        `Akses dibatasi. Hanya email admin utama (${PRIMARY_ADMIN_EMAIL}) yang dapat didaftarkan.`
       );
     }
     if (password.length < 8) {
@@ -403,13 +404,18 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
     setAuthCheckingAdmin(true);
     try {
+      try {
+        await sendEmailVerification(cred.user);
+      } catch {
+        // Admin can resend verification email from the verification panel if needed
+      }
       await cred.user.getIdToken(true);
       setCurrentUser(cred.user);
       const allowed = await resolveAdminRole(cred.user);
       setIsAdmin(allowed);
       if (allowed) {
         setAdminNotice(
-          `Aktivasi akun berhasil! Akun ${PRIMARY_ADMIN_EMAIL} langsung aktif dan Anda telah masuk ke Dashboard Admin.`
+          `Akun ${PRIMARY_ADMIN_EMAIL} terverifikasi dan Anda telah masuk ke Dashboard Admin.`
         );
       }
     } finally {
@@ -446,8 +452,10 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const sendAdminVerificationEmail = async () => {
-    // Email verification is not required for primary admin access
-    return;
+    if (!auth.currentUser) {
+      throw new Error('Silakan masuk terlebih dahulu.');
+    }
+    await sendEmailVerification(auth.currentUser);
   };
 
   const saveSiteConfig = async (next: SiteConfigData) => {
@@ -953,12 +961,18 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     currentUser,
     isAdmin,
     isPrimaryAdmin: Boolean(
-      (currentUser?.email || '').trim().toLowerCase() === PRIMARY_ADMIN_EMAIL
+      currentUser?.emailVerified &&
+        (currentUser.email || '').trim().toLowerCase() === PRIMARY_ADMIN_EMAIL
     ),
     isBootstrappedAdmin: Boolean(
-      (currentUser?.email || '').trim().toLowerCase() === PRIMARY_ADMIN_EMAIL
+      currentUser?.emailVerified &&
+        (currentUser.email || '').trim().toLowerCase() === PRIMARY_ADMIN_EMAIL
     ),
-    needsEmailVerification: false,
+    needsEmailVerification: Boolean(
+      currentUser &&
+        !currentUser.emailVerified &&
+        (currentUser.email || '').trim().toLowerCase() === PRIMARY_ADMIN_EMAIL
+    ),
     adminNotice,
     clearAdminNotice,
     refreshCms: loadPublicCmsData,

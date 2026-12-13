@@ -24,9 +24,13 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
     function isPrimaryAdmin() {
-      return isSignedIn()
-        && request.auth.token.email == 'fareda54254@gmail.com'
+      return isVerified()
+        && request.auth.token.email == 'faridatour186@gmail.com'
         && request.auth.token.firebase.sign_in_provider in ['password', 'google.com'];
     }
 

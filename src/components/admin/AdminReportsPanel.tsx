@@ -73,7 +73,7 @@ export const AdminReportsPanel: React.FC<AdminReportsPanelProps> = ({
   const [filterDateOnly, setFilterDateOnly] = useState<boolean>(false);
   const [filterStatus, setFilterStatus] = useState<'semua' | InquiryStatus>('semua');
 
-  const targetEmail = (adminReportEmail || 'fareda54254@gmail.com').trim();
+  const targetEmail = (adminReportEmail || 'faridatour186@gmail.com').trim();
 
   const loadData = useCallback(async () => {
     setLoading(true);

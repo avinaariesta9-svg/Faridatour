@@ -6,8 +6,9 @@ import {
   ShieldCheck,
   AlertCircle,
   LogOut,
-  CheckCircle2,
+  MailCheck,
   ArrowLeft,
+  RefreshCw,
   UserPlus,
   KeyRound,
 } from 'lucide-react';
@@ -24,11 +25,14 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
   const {
     currentUser,
     isAdmin,
+    needsEmailVerification,
     loginWithAdminId,
     loginWithGoogle,
     registerAdminAccount,
     resetAdminPassword,
     logoutAdmin,
+    sendAdminVerificationEmail,
+    refreshAdminSession,
   } = useCms();
 
   const [tabMode, setTabMode] = useState<AuthTabMode>('login');
@@ -47,10 +51,10 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
       code === 'auth/wrong-password' ||
       code === 'auth/user-not-found'
     ) {
-      return 'Email atau password admin tidak sesuai, atau akun belum diaktifkan. Jika belum memiliki password, klik tab "Aktivasi Akun" untuk membuat password baru dan langsung aktif.';
+      return 'Email atau password admin tidak sesuai, atau akun belum terdaftar di Firebase Authentication. Jika belum memiliki password, klik tab "Daftar Akun" terlebih dahulu.';
     }
     if (code === 'auth/email-already-in-use') {
-      return 'Email admin ini sudah terdaftar dan aktif di Firebase Authentication. Silakan kembali ke tab "Masuk Admin" atau klik "Lupa Password?".';
+      return 'Email admin ini sudah terdaftar di Firebase Authentication. Silakan kembali ke tab "Masuk Admin" atau klik "Lupa Password?".';
     }
     if (code === 'auth/weak-password') {
       return 'Password terlalu lemah. Gunakan minimal 8 karakter dengan kombinasi huruf dan angka.';
@@ -65,7 +69,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
       return 'Akun admin ini sedang dinonaktifkan pada Firebase Authentication.';
     }
     if (code === 'auth/operation-not-allowed') {
-      return 'Metode login Email & Password belum diaktifkan pada Firebase Console (Authentication -> Sign-in method). Anda juga dapat masuk melalui tombol "Masuk dengan Google Admin".';
+      return 'Metode login Email & Password belum diaktifkan pada Firebase Console (Authentication -> Sign-in method). Anda juga dapat masuk melalui tombol "Masuk dengan Google".';
     }
     if (code === 'auth/network-request-failed') {
       return 'Koneksi internet atau Firebase terganggu. Periksa jaringan Anda lalu coba kembali.';
@@ -119,7 +123,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
       return;
     }
     if (cleanEmail !== PRIMARY_ADMIN_EMAIL) {
-      setErrorMsg(`Aktivasi dibatasi hanya untuk email admin utama (${PRIMARY_ADMIN_EMAIL}).`);
+      setErrorMsg(`Pendaftaran admin dibatasi hanya untuk email admin utama (${PRIMARY_ADMIN_EMAIL}).`);
       return;
     }
     if (password.length < 8) {
@@ -134,7 +138,9 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
     setLoading(true);
     try {
       await registerAdminAccount(cleanEmail, password);
-      setInfoMsg('Aktivasi akun berhasil! Mengarahkan Anda ke Dashboard Admin...');
+      setInfoMsg(
+        `Akun ${cleanEmail} berhasil didaftarkan dan email verifikasi telah dikirim oleh Firebase Authentication. Klik tautan verifikasi di kotak masuk ${cleanEmail}, lalu tekan "Muat Ulang Status".`
+      );
       setPassword('');
       setConfirmPassword('');
     } catch (err) {
@@ -183,6 +189,40 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
     }
   };
 
+  const handleSendVerification = async () => {
+    setErrorMsg(null);
+    setInfoMsg(null);
+    setLoading(true);
+    try {
+      await sendAdminVerificationEmail();
+      setInfoMsg(
+        `Email verifikasi telah dikirim ke ${PRIMARY_ADMIN_EMAIL}. Setelah klik tautan verifikasi, tekan tombol "Muat Ulang Status".`
+      );
+    } catch (err) {
+      setErrorMsg(mapAuthError(err));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRefreshSession = async () => {
+    setErrorMsg(null);
+    setInfoMsg(null);
+    setLoading(true);
+    try {
+      const allowed = await refreshAdminSession();
+      if (!allowed) {
+        setInfoMsg(
+          'Status akun telah diperbarui. Pastikan Anda sudah mengeklik tautan verifikasi di email faridatour186@gmail.com.'
+        );
+      }
+    } catch (err) {
+      setErrorMsg(mapAuthError(err));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleLogout = async () => {
     setErrorMsg(null);
     setInfoMsg(null);
@@ -219,7 +259,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
 
             {infoMsg && (
               <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs flex items-start gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                <MailCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                 <span className="leading-relaxed">{infoMsg}</span>
               </div>
             )}
@@ -233,24 +273,55 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
                   </strong>
                 </div>
 
-                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-900 leading-relaxed">
-                  Akses dashboard ditolak. Dashboard Admin hanya dapat diakses oleh email admin utama:{' '}
-                  <strong className="break-all">{PRIMARY_ADMIN_EMAIL}</strong>.
-                </div>
+                {needsEmailVerification ? (
+                  <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 leading-relaxed">
+                    Akun <strong>{PRIMARY_ADMIN_EMAIL}</strong> sudah terdaftar, namun belum terverifikasi melalui Firebase Authentication. Buka kotak masuk email Anda, klik tautan verifikasi, lalu tekan{' '}
+                    <strong>&ldquo;Muat Ulang Status&rdquo;</strong> (atau masuk langsung dengan Google).
+                  </div>
+                ) : (
+                  <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-900 leading-relaxed">
+                    Akses dashboard ditolak. Dashboard Admin hanya dapat diakses oleh email admin utama terverifikasi:{' '}
+                    <strong className="break-all">{PRIMARY_ADMIN_EMAIL}</strong>.
+                  </div>
+                )}
 
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={handleLogout}
-                  className="w-full inline-flex items-center justify-center gap-1.5 min-h-[46px] px-4 py-2.5 border border-[#C8A96A]/60 text-[#063B2C] bg-white rounded-full font-semibold hover:bg-[#FAF8F3] transition-colors disabled:opacity-60 touch-manipulation"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>Keluar &amp; Masuk dengan {PRIMARY_ADMIN_EMAIL}</span>
-                </button>
+                <div className="flex flex-col gap-2">
+                  {needsEmailVerification && (
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        disabled={loading}
+                        onClick={handleSendVerification}
+                        className="flex-1 min-h-[44px] px-4 py-2.5 bg-[#042F24] text-[#DFC793] border border-[#C8A96A] rounded-full font-semibold hover:bg-[#064E3B] transition-all disabled:opacity-60 touch-manipulation"
+                      >
+                        Kirim Ulang Verifikasi
+                      </button>
+                      <button
+                        type="button"
+                        disabled={loading}
+                        onClick={handleRefreshSession}
+                        className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2.5 bg-white text-[#063B2C] border border-[#C8A96A] rounded-full font-semibold hover:bg-[#FAF8F3] transition-all disabled:opacity-60 touch-manipulation"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        <span>Muat Ulang Status</span>
+                      </button>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={handleLogout}
+                    className="w-full inline-flex items-center justify-center gap-1.5 min-h-[46px] px-4 py-2.5 border border-[#C8A96A]/60 text-[#063B2C] bg-white rounded-full font-semibold hover:bg-[#FAF8F3] transition-colors disabled:opacity-60 touch-manipulation"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Keluar / Ganti Akun</span>
+                  </button>
+                </div>
               </div>
             ) : (
               <>
-                {/* Mode Toggle: Login vs Aktivasi Akun Langsung Aktif */}
+                {/* Mode Toggle: Login vs Pendaftaran Akun Admin Utama */}
                 <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#FAF8F3] rounded-2xl border border-[#E5DEC9]">
                   <button
                     type="button"
@@ -284,7 +355,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
                     }`}
                   >
                     <UserPlus className="w-3.5 h-3.5" />
-                    <span>Aktivasi Akun</span>
+                    <span>Daftar Akun</span>
                   </button>
                 </div>
 
@@ -359,8 +430,8 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
                   </form>
                 ) : (
                   <form onSubmit={handleActivateAdmin} className="space-y-4">
-                    <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-[11px] text-emerald-950 leading-relaxed">
-                      Buat password untuk email admin utama (<strong>{PRIMARY_ADMIN_EMAIL}</strong>). Akun langsung aktif dan Anda otomatis diarahkan ke Dashboard Admin tanpa perlu membuka Gmail.
+                    <div className="p-3 rounded-xl bg-[#FAF8F3] border border-[#E5DEC9] text-[11px] text-[#4E615A] leading-relaxed">
+                      Daftarkan akun admin utama (<strong>{PRIMARY_ADMIN_EMAIL}</strong>) di Firebase Authentication. Setelah mendaftar, verifikasi melalui tautan email Firebase sebelum membuka Dashboard Admin.
                     </div>
 
                     <div>
@@ -436,7 +507,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onBackHome }) =>
                       disabled={loading}
                       className="w-full min-h-[48px] py-3.5 bg-[#042F24] hover:bg-[#064E3B] text-white border border-[#C8A96A] font-bold text-xs uppercase tracking-widest rounded-full transition-all shadow-sm disabled:opacity-60 touch-manipulation"
                     >
-                      {loading ? 'Mengaktifkan Akun Admin...' : 'Aktifkan & Masuk Dashboard'}
+                      {loading ? 'Mendaftarkan Akun...' : 'Daftarkan & Kirim Verifikasi'}
                     </button>
                   </form>
                 )}
