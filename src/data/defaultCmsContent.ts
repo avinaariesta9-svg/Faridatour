@@ -150,7 +150,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfigData = {
   whatsappDisplay: '085861275083',
   whatsappDefaultMessage:
     "Assalamu'alaikum Hj. IDA R, saya ingin bertanya mengenai informasi Umroh dan Haji.",
-  email: 'faridatour186@gmail.com',
+  email: 'fareda54254@gmail.com',
   addressName: 'Rumah Makan Cikal Gading, Tuntang, Salatiga',
   addressDetail:
     'Jl. Fatmawati, Cikal, Kec. Tuntang, Kabupaten Semarang, Jawa Tengah (Area Salatiga & Tuntang)',

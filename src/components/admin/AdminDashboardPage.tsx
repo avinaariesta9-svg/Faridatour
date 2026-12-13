@@ -2689,7 +2689,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                 <div>
                   <span className="text-[#5C6F67]">Status Akun Admin: </span>
                   <strong className="text-emerald-700">
-                    {currentUser?.emailVerified ? 'Terverifikasi (Firebase Auth) & Aktif' : 'Belum Terverifikasi'}
+                    Aktif (Langsung Terotorisasi)
                   </strong>
                 </div>
               </div>
@@ -2700,7 +2700,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
         {/* TAB 7: STATISTIK & LAPORAN HARIAN */}
         {activeTab === 'laporan' && (
           <AdminReportsPanel
-            adminReportEmail={siteConfig.email || 'faridatour186@gmail.com'}
+            adminReportEmail={siteConfig.email || 'fareda54254@gmail.com'}
             onSuccess={showSuccess}
             onError={showError}
           />
