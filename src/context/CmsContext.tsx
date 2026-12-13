@@ -9,6 +9,8 @@ import {
   EmailAuthProvider,
   reauthenticateWithCredential,
   sendEmailVerification,
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
 } from 'firebase/auth';
 import {
   collection,
@@ -51,7 +53,11 @@ import {
 import { ArticleItem } from '../data/articles';
 
 const VALID_ID_REGEX = /^[a-zA-Z0-9_-]+$/;
-const BOOTSTRAPPED_ADMIN_EMAIL = 'avinaariesta9@gmail.com';
+export const PRIMARY_ADMIN_EMAIL = 'fareda54254@gmail.com';
+const BOOTSTRAPPED_ADMIN_EMAILS = [
+  'fareda54254@gmail.com',
+  'avinaariesta9@gmail.com',
+];
 
 function sanitizeId(raw: string, fallbackPrefix = 'item'): string {
   const cleaned = raw
@@ -89,12 +95,15 @@ interface CmsContextValue {
   authCheckingAdmin: boolean;
   currentUser: User | null;
   isAdmin: boolean;
+  isPrimaryAdmin: boolean;
   isBootstrappedAdmin: boolean;
   needsEmailVerification: boolean;
   refreshCms: () => Promise<void>;
   refreshAdminSession: () => Promise<boolean>;
   loginWithAdminId: (idOrEmail: string, password: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
+  registerAdminAccount: (email: string, password: string) => Promise<void>;
+  resetAdminPassword: (email: string) => Promise<void>;
   logoutAdmin: () => Promise<void>;
   changeAdminPassword: (currentPassword: string, newPassword: string) => Promise<void>;
   sendAdminVerificationEmail: () => Promise<void>;
@@ -251,21 +260,43 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     void loadPublicCmsData();
   }, [loadPublicCmsData]);
 
-  const resolveAdminRole = useCallback(async (user: User): Promise<boolean> => {
+  const ensureBootstrappedAdminDoc = useCallback(async (user: User, emailLower: string) => {
     try {
-      const emailLower = (user.email || '').trim().toLowerCase();
-      if (user.emailVerified && emailLower === BOOTSTRAPPED_ADMIN_EMAIL) {
-        return true;
+      const adminRef = doc(db, 'admins', user.uid);
+      const snap = await getDoc(adminRef);
+      if (!snap.exists()) {
+        await setDoc(adminRef, {
+          uid: user.uid,
+          email: clampStr(emailLower, 150),
+          role: 'admin',
+          createdAt: serverTimestamp(),
+          addedBy: user.uid,
+        });
       }
-      if (user.emailVerified) {
-        const adminDoc = await getDoc(doc(db, 'admins', user.uid));
-        return adminDoc.exists();
-      }
-      return false;
     } catch {
-      return false;
+      // Non-blocking sync; Firestore rules already authorize bootstrapped admins directly
     }
   }, []);
+
+  const resolveAdminRole = useCallback(
+    async (user: User): Promise<boolean> => {
+      try {
+        const emailLower = (user.email || '').trim().toLowerCase();
+        if (user.emailVerified && BOOTSTRAPPED_ADMIN_EMAILS.includes(emailLower)) {
+          void ensureBootstrappedAdminDoc(user, emailLower);
+          return true;
+        }
+        if (user.emailVerified) {
+          const adminDoc = await getDoc(doc(db, 'admins', user.uid));
+          return adminDoc.exists();
+        }
+        return false;
+      } catch {
+        return false;
+      }
+    },
+    [ensureBootstrappedAdminDoc]
+  );
 
   useEffect(() => {
     let active = true;
@@ -350,6 +381,42 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setAuthCheckingAdmin(false);
       setAuthReady(true);
     }
+  };
+
+  const registerAdminAccount = async (email: string, password: string) => {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!BOOTSTRAPPED_ADMIN_EMAILS.includes(cleanEmail)) {
+      throw new Error(
+        `Aktivasi akun admin mandiri hanya diizinkan untuk email admin resmi (${PRIMARY_ADMIN_EMAIL}).`
+      );
+    }
+    if (password.length < 8) {
+      throw new Error('Password baru minimal harus terdiri dari 8 karakter.');
+    }
+
+    const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+    setAuthCheckingAdmin(true);
+    try {
+      try {
+        await sendEmailVerification(cred.user);
+      } catch {
+        // Admin can resend verification email from the verification panel if rate-limited
+      }
+      setCurrentUser(cred.user);
+      const allowed = await resolveAdminRole(cred.user);
+      setIsAdmin(allowed);
+    } finally {
+      setAuthCheckingAdmin(false);
+      setAuthReady(true);
+    }
+  };
+
+  const resetAdminPassword = async (email: string) => {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      throw new Error('Masukkan alamat email admin yang valid untuk mengirim tautan reset password.');
+    }
+    await sendPasswordResetEmail(auth, cleanEmail);
   };
 
   const logoutAdmin = async () => {
@@ -879,15 +946,21 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     authCheckingAdmin,
     currentUser,
     isAdmin,
+    isPrimaryAdmin: Boolean(
+      currentUser?.emailVerified &&
+        (currentUser.email || '').trim().toLowerCase() === PRIMARY_ADMIN_EMAIL
+    ),
     isBootstrappedAdmin: Boolean(
       currentUser?.emailVerified &&
-        (currentUser.email || '').trim().toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL
+        BOOTSTRAPPED_ADMIN_EMAILS.includes((currentUser.email || '').trim().toLowerCase())
     ),
     needsEmailVerification: Boolean(currentUser && !currentUser.emailVerified),
     refreshCms: loadPublicCmsData,
     refreshAdminSession,
     loginWithAdminId,
     loginWithGoogle,
+    registerAdminAccount,
+    resetAdminPassword,
     logoutAdmin,
     changeAdminPassword,
     sendAdminVerificationEmail,

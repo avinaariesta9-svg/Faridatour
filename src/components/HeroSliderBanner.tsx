@@ -63,7 +63,7 @@ export const HeroSliderBanner: React.FC<HeroSliderBannerProps> = ({ onNavigate }
       window.scrollTo({ top: y, behavior: 'smooth' });
       return;
     }
-    onNavigate?.('layanan');
+    onNavigate?.('paket');
   };
 
   const scrollGalleryTo = (targetIdx: number) => {

@@ -163,6 +163,59 @@
         "addedBy": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 }
       },
       "required": ["uid", "email", "role", "createdAt", "addedBy"]
+    },
+    "DailyStats": {
+      "title": "DailyStats",
+      "description": "Daily website visitor, WhatsApp click, package interest, and form submission counters keyed by WIB date (YYYY-MM-DD).",
+      "type": "object",
+      "properties": {
+        "dateKey": { "type": "string", "pattern": "^20[0-9]{2}-[01][0-9]-[0-3][0-9]$", "minLength": 10, "maxLength": 10 },
+        "visitors": { "type": "number" },
+        "whatsappClicks": { "type": "number" },
+        "umrohClicks": { "type": "number" },
+        "hajiClicks": { "type": "number" },
+        "tiketHotelClicks": { "type": "number" },
+        "taxiClicks": { "type": "number" },
+        "formSubmissions": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "dateKey",
+        "visitors",
+        "whatsappClicks",
+        "umrohClicks",
+        "hajiClicks",
+        "tiketHotelClicks",
+        "taxiClicks",
+        "formSubmissions",
+        "updatedAt"
+      ]
+    },
+    "CustomerInquiry": {
+      "title": "CustomerInquiry",
+      "description": "Incoming customer consultation forms, Umroh/Haji requests, ticket/hotel requests, and questions saved for admin review and daily export.",
+      "type": "object",
+      "properties": {
+        "dateKey": { "type": "string", "pattern": "^20[0-9]{2}-[01][0-9]-[0-3][0-9]$", "minLength": 10, "maxLength": 10 },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "serviceType": {
+          "type": "string",
+          "enum": ["umroh", "haji", "tiket_hotel", "taxi_transportasi", "pendaftaran", "pertanyaan"]
+        },
+        "message": { "type": "string", "maxLength": 1000 },
+        "source": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "status": {
+          "type": "string",
+          "enum": ["baru", "diproses", "selesai"]
+        },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 }
+      },
+      "required": ["dateKey", "customerName", "topic", "serviceType", "source", "status", "createdAt"]
     }
   },
   "firestore": {
@@ -185,6 +238,14 @@
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/AdminUser" },
       "description": "Private admin RBAC authorization documents."
+    },
+    "/daily_stats/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyStats" },
+      "description": "Daily visitor, WhatsApp click, package interest, and inquiry counters."
+    },
+    "/customer_inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/CustomerInquiry" },
+      "description": "Customer inquiries and consultation submissions for admin follow-up and reporting."
     }
   }
 }

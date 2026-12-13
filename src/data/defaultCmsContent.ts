@@ -372,7 +372,7 @@ export const DEFAULT_BAITULLAH_MEDIA: CmsMediaItem[] = [
     locationOrLabel: 'Transportasi Rombongan',
     title: 'Armada Bus Eksekutif Jamaah',
     imageUrl: busUmrohImg,
-    alt: 'Bus eksekutif pariwisata modern untuk perjalanan jamaah umroh',
+    alt: 'Bus eksekutif perjalanan modern untuk jamaah umroh',
     order: 4,
   },
   {

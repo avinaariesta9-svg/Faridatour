@@ -2,16 +2,19 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { SectionId } from './types';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/sections/HeroSection';
-import { LayananHighlightSection } from './components/sections/LayananHighlightSection';
-import { BannerBookingSection } from './components/sections/BannerBookingSection';
-import { BookingHotelTaxiCard } from './components/BookingHotelTaxiCard';
-import { LayananUnggulanSection } from './components/sections/LayananUnggulanSection';
+import { KeunggulanSection } from './components/sections/KeunggulanSection';
+import { PilihanLayananSection } from './components/sections/PilihanLayananSection';
+import { FasilitasSection } from './components/sections/FasilitasSection';
+import { GaleriSection } from './components/sections/GaleriSection';
+import { AboutSection } from './components/sections/AboutSection';
+import { KontakSection } from './components/sections/KontakSection';
 import { AdminDashboardPage } from './components/admin/AdminDashboardPage';
 import { Footer } from './components/Footer';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { ScrollToTop } from './components/ScrollToTop';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { CmsProvider } from './context/CmsContext';
+import { trackDailyVisit } from './lib/analytics';
 
 type ViewMode = 'home' | 'admin';
 
@@ -25,26 +28,20 @@ function parseRouteFromLocation(): {
   if (pathname === '/admin' || pathname.startsWith('/admin/') || hash === '#admin') {
     return { view: 'admin', section: 'beranda' };
   }
-  if (hash === '#layanan') {
-    return { view: 'home', section: 'layanan' };
+  if (hash === '#keunggulan') {
+    return { view: 'home', section: 'keunggulan' };
   }
-  if (hash === '#banner') {
-    return { view: 'home', section: 'banner' };
+  if (hash === '#paket') {
+    return { view: 'home', section: 'paket' };
   }
-  if (hash === '#galeri-hotel') {
-    return { view: 'home', section: 'galeri-hotel' };
-  }
-  if (hash === '#galeri-taxi') {
-    return { view: 'home', section: 'galeri-taxi' };
+  if (hash === '#fasilitas') {
+    return { view: 'home', section: 'fasilitas' };
   }
   if (hash === '#galeri') {
     return { view: 'home', section: 'galeri' };
   }
-  if (hash === '#layanan-unggulan') {
-    return { view: 'home', section: 'layanan-unggulan' };
-  }
-  if (hash === '#booking-kontak') {
-    return { view: 'home', section: 'booking-kontak' };
+  if (hash === '#tentang') {
+    return { view: 'home', section: 'tentang' };
   }
   if (hash === '#kontak') {
     return { view: 'home', section: 'kontak' };
@@ -59,7 +56,7 @@ function scrollSmoothToSection(id: SectionId) {
   }
   const el = document.getElementById(id);
   if (el) {
-    const y = el.getBoundingClientRect().top + window.pageYOffset - 78;
+    const y = el.getBoundingClientRect().top + window.pageYOffset - 74;
     window.scrollTo({ top: y, behavior: 'smooth' });
   }
 }
@@ -68,6 +65,12 @@ function AppContent() {
   const initialRoute = parseRouteFromLocation();
   const [viewMode, setViewMode] = useState<ViewMode>(initialRoute.view);
   const [activeSection, setActiveSection] = useState<SectionId>(initialRoute.section);
+
+  useEffect(() => {
+    if (viewMode === 'home') {
+      void trackDailyVisit();
+    }
+  }, [viewMode]);
 
   useEffect(() => {
     if (initialRoute.view === 'home' && initialRoute.section !== 'beranda') {
@@ -95,22 +98,22 @@ function AppContent() {
     };
   }, []);
 
-  // Scroll spy across the 6 sections
+  // Scroll spy across One Page sections
   useEffect(() => {
     if (viewMode !== 'home') return;
 
     const sectionIds: SectionId[] = [
       'beranda',
-      'layanan',
-      'banner',
-      'galeri-hotel',
-      'galeri-taxi',
-      'layanan-unggulan',
+      'keunggulan',
+      'paket',
+      'fasilitas',
+      'galeri',
+      'tentang',
       'kontak',
     ];
 
     const handleScroll = () => {
-      const scrollPos = window.scrollY + 140;
+      const scrollPos = window.scrollY + 130;
       let current: SectionId = 'beranda';
       for (const id of sectionIds) {
         const el = document.getElementById(id);
@@ -158,49 +161,38 @@ function AppContent() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#111111]">
+    <div className="min-h-screen flex flex-col bg-white text-[#14221D]">
+      {/* 1. HEADER */}
       <Navbar
         activeSection={activeSection}
         onNavigate={scrollToSection}
         onOpenAdmin={openAdminPage}
-        solidSurface={false}
       />
 
       <main className="flex-grow">
-        {/* 1. Hero */}
+        {/* 2. HERO */}
         <HeroSection onNavigate={scrollToSection} />
 
-        {/* 2. Layanan (Hotel Makkah, Hotel Madinah, Taxi Makkah, Taxi Madinah) */}
-        <LayananHighlightSection onSelectTarget={(targetId) => scrollToSection(targetId)} />
+        {/* 3. KEUNGGULAN */}
+        <KeunggulanSection />
 
-        {/* 3. Banner (Booking Hotel & Taxi 24 Jam) */}
-        <BannerBookingSection />
+        {/* 4. PILIHAN LAYANAN (3 Kartu: Paket Umroh, Paket Haji, Tiket Pesawat dan Hotel) */}
+        <PilihanLayananSection />
 
-        {/* 4. Galeri (Slider HOTEL & TAXI 3 Foto Sekaligus + Tombol Panah Kanan/Kiri + Profil H ASHRAF B) */}
-        <section
-          id="galeri"
-          className="scroll-mt-20 py-16 sm:py-24 bg-[#F7F7F5] border-b border-[#E5E5E5]"
-        >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#9E7F43] block mb-2">
-                Galeri Dokumentasi
-              </span>
-              <h2 className="font-serif-luxury text-3xl sm:text-5xl font-bold text-[#0D0D0D] leading-tight text-balance">
-                Galeri Hotel &amp; Armada Taxi
-              </h2>
-              <div className="w-16 h-px bg-[#C8A96A] mx-auto mt-5" />
-            </div>
+        {/* 5. FASILITAS */}
+        <FasilitasSection />
 
-            <BookingHotelTaxiCard />
-          </div>
-        </section>
+        {/* 6. GALERI (Masjidil Haram, Masjid Nabawi, Hotel, Pesawat, Dokumentasi Jamaah + H ASHRAF B) */}
+        <GaleriSection />
 
-        {/* 5. Layanan Unggulan */}
-        <LayananUnggulanSection />
+        {/* 7. TENTANG KAMI */}
+        <AboutSection onNavigate={scrollToSection} />
+
+        {/* 8. KONTAK */}
+        <KontakSection />
       </main>
 
-      {/* 6. Footer (Kontak, Informasi & Media Sosial) */}
+      {/* 9. FOOTER */}
       <Footer onNavigate={scrollToSection} />
 
       <FloatingWhatsApp />

@@ -15,4 +15,7 @@ export const dirtyDozenCases = [
   { name: '10. Spoofed updatedBy UID mismatch', expected: 'PERMISSION_DENIED' },
   { name: '11. Client-forged updatedAt timestamp != request.time', expected: 'PERMISSION_DENIED' },
   { name: '12. Unauthorized list/get on /admins by non-admin', expected: 'PERMISSION_DENIED' },
+  { name: '13. Unauthorized read/list on /customer_inquiries or /daily_stats by non-admin', expected: 'PERMISSION_DENIED' },
+  { name: '14. Inflating daily_stats.visitors by +100 or decrementing', expected: 'PERMISSION_DENIED' },
+  { name: '15. Creating customer_inquiries with forged status or adminNote', expected: 'PERMISSION_DENIED' },
 ] as const;

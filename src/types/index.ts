@@ -1,13 +1,10 @@
 export type SectionId =
   | 'beranda'
-  | 'profil'
-  | 'layanan'
-  | 'banner'
+  | 'keunggulan'
+  | 'paket'
+  | 'fasilitas'
   | 'galeri'
-  | 'galeri-hotel'
-  | 'galeri-taxi'
-  | 'layanan-unggulan'
-  | 'booking-kontak'
+  | 'tentang'
   | 'kontak';
 
 export interface NavItem {

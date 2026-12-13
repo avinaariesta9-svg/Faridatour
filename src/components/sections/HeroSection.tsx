@@ -1,102 +1,79 @@
 import React from 'react';
 import { MessageCircle, ArrowDown } from 'lucide-react';
 import kabahImg from '../../assets/images/kabah_makkah_mecca_1794477014232.jpg';
-import heroHotelMakkahImg from '../../assets/images/hero_hotel_makkah.jpg';
 import { SectionId } from '../../types';
 import { useCms } from '../../context/CmsContext';
-import { BrandLogo } from '../BrandLogo';
+import { trackWhatsAppClick } from '../../lib/analytics';
 
 interface HeroSectionProps {
   onNavigate: (id: SectionId) => void;
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
-  const { siteConfig, hotelMedia } = useCms();
+  const { siteConfig } = useCms();
 
-  const partnerWaDigits =
-    (siteConfig.hotelTaxiWhatsappNumber || '966567744379').replace(/\D/g, '') || '966567744379';
-  const partnerName = siteConfig.hotelTaxiContactName || 'H ASHRAF B';
-  const waHref = `https://wa.me/${partnerWaDigits}?text=${encodeURIComponent(
-    `Assalamu'alaikum ${partnerName}, saya ingin bertanya atau booking Hotel & Taxi Makkah–Madinah melalui ${siteConfig.brandName}.`
+  const waDigits = (siteConfig.whatsappNumber || '6285861275083').replace(/\D/g, '') || '6285861275083';
+  const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(
+    siteConfig.whatsappDefaultMessage
   )}`;
 
-  const hasCustomHeroUpload = Boolean(siteConfig.heroImageUrl && siteConfig.heroImageUrl !== kabahImg);
-  const heroBgUrl = hasCustomHeroUpload
-    ? siteConfig.heroImageUrl
-    : hotelMedia[0]?.imageUrl || heroHotelMakkahImg;
+  const heroBgUrl = siteConfig.heroImageUrl || kabahImg;
 
   return (
     <section
       id="beranda"
-      className="relative min-h-[86vh] sm:min-h-[92vh] flex flex-col justify-center pt-28 sm:pt-32 pb-16 sm:pb-20 overflow-hidden bg-[#0D0D0D]"
+      className="relative pt-24 pb-12 sm:pt-28 sm:pb-16 overflow-hidden bg-[#042F24]"
     >
-      {/* Background Foto Hotel */}
+      {/* Background Foto Masjidil Haram */}
       <div className="absolute inset-0 z-0">
         <img
           src={heroBgUrl}
-          alt={`Hotel Pilihan ${siteConfig.brandName}`}
-          className="w-full h-full object-cover object-center scale-[1.02]"
+          alt="Masjidil Haram Makkah Al-Mukarramah"
+          className="w-full h-full object-cover object-center"
           referrerPolicy="no-referrer"
           fetchPriority="high"
           decoding="async"
           width="1920"
           height="1080"
         />
-        <div className="absolute inset-0 bg-black/50" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/45 to-[#0D0D0D]/90" />
+        <div className="absolute inset-0 bg-[#042F24]/70" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#042F24]/85 via-[#063B2C]/65 to-[#042F24]/92" />
       </div>
 
-      {/* Centered Logo, Judul, Tagline & Tombol WhatsApp */}
-      <div className="relative z-10 max-w-4xl mx-auto px-5 sm:px-8 w-full flex flex-col items-center text-center">
-        <div className="mb-6">
-          <BrandLogo theme="dark" size="md" showWordmark={false} />
-        </div>
+      {/* Compact Editorial Hero Content */}
+      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.26em] text-[#DFC793] block mb-3">
+          {siteConfig.brandName} · {siteConfig.cityLabel}
+        </span>
 
-        {siteConfig.cityLabel && (
-          <div className="inline-flex items-center gap-3 mb-4">
-            <span className="w-6 sm:w-8 h-px bg-[#C8A96A]/75" />
-            <span className="text-[11px] sm:text-xs uppercase tracking-[0.34em] text-[#DFC793] font-semibold">
-              {siteConfig.cityLabel} · Makkah · Madinah
-            </span>
-            <span className="w-6 sm:w-8 h-px bg-[#C8A96A]/75" />
-          </div>
-        )}
-
-        <h1 className="font-serif-luxury text-4xl sm:text-6xl lg:text-[4.25rem] text-white font-bold tracking-[0.06em] leading-[1.08] uppercase drop-shadow-md text-balance">
-          {siteConfig.brandName || 'FARIDA TOUR TRAVEL'}
+        <h1 className="font-serif-luxury text-3xl sm:text-5xl text-white font-bold leading-[1.12] text-balance drop-shadow-sm">
+          Wujudkan Perjalanan Ibadah Anda Bersama Farida Tour Travel
         </h1>
 
-        <p className="mt-4 text-xs sm:text-base text-[#DFC793] font-semibold tracking-[0.22em] uppercase max-w-2xl leading-relaxed">
-          {siteConfig.heroSubtitle || 'Hotel Makkah • Hotel Madinah • Taxi & Transportasi'}
+        <p className="mt-3.5 text-xs sm:text-base text-[#E6ECE8] max-w-2xl mx-auto font-light leading-relaxed">
+          {siteConfig.tagline} Layanan konsultasi informasi Umroh, Haji, tiket pesawat, serta akomodasi hotel Makkah &amp; Madinah yang amanah dan transparan.
         </p>
 
-        <div className="w-24 h-px bg-gradient-to-r from-transparent via-[#C8A96A] to-transparent mx-auto my-6" />
+        <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={() => onNavigate('paket')}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-gradient-to-r from-[#C8A96A] to-[#B08E4F] text-[#042F24] border border-[#DFC793] font-bold text-xs uppercase tracking-[0.16em] rounded-full hover:brightness-110 transition-all shadow-md whitespace-nowrap"
+          >
+            <span>Lihat Paket</span>
+            <ArrowDown className="w-3.5 h-3.5" />
+          </button>
 
-        {siteConfig.tagline && (
-          <p className="font-serif-luxury italic text-sm sm:text-xl text-white/90 font-normal tracking-wide max-w-2xl mb-9 leading-relaxed">
-            &ldquo;{siteConfig.tagline}&rdquo;
-          </p>
-        )}
-
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 w-full sm:w-auto">
           <a
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-gradient-to-r from-[#C8A96A] to-[#A68546] text-[#0D0D0D] border border-[#DFC793] font-bold text-xs uppercase tracking-[0.18em] rounded-full hover:brightness-110 transition-all shadow-lg whitespace-nowrap"
+            onClick={() => trackWhatsAppClick()}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#064E3B]/90 hover:bg-[#065F46] text-white border border-[#C8A96A]/75 font-bold text-xs uppercase tracking-[0.16em] rounded-full transition-all shadow-md whitespace-nowrap"
           >
-            <MessageCircle className="w-4 h-4 text-[#0D0D0D]" />
-            <span>WhatsApp Booking</span>
+            <MessageCircle className="w-4 h-4 text-[#DFC793]" />
+            <span>Konsultasi WhatsApp</span>
           </a>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('layanan')}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-black/35 backdrop-blur-xs text-white hover:text-[#DFC793] text-xs font-semibold uppercase tracking-[0.18em] border border-white/30 hover:border-[#C8A96A]/80 rounded-full transition-colors whitespace-nowrap"
-          >
-            <span>Lihat Layanan</span>
-            <ArrowDown className="w-3.5 h-3.5" />
-          </button>
         </div>
       </div>
     </section>

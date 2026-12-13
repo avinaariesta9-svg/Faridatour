@@ -28,9 +28,9 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 
   return (
     <div className="inline-flex items-center gap-2 sm:gap-3 shrink-0">
-      {/* Black, Gold & White Ka'bah Emblem (or Admin Custom Logo) */}
+      {/* Emerald, Gold & White Ka'bah Emblem (or Admin Custom Logo) */}
       <div
-        className={`${boxDimension} rounded-xl bg-[#0D0D0D] border border-[#C8A96A] shadow-sm flex items-center justify-center overflow-hidden shrink-0 ring-1 ring-white/15`}
+        className={`${boxDimension} rounded-xl bg-[#042F24] border border-[#C8A96A] shadow-sm flex items-center justify-center overflow-hidden shrink-0 ring-1 ring-white/15`}
       >
         {siteConfig.logoUrl ? (
           <img
@@ -118,7 +118,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       {showWordmark && (
         <span
           className={`font-serif-luxury ${textSizeClass} font-bold tracking-wider leading-none whitespace-nowrap ${
-            theme === 'light' ? 'text-[#0D0D0D]' : 'text-white'
+            theme === 'light' ? 'text-[#063B2C]' : 'text-white'
           }`}
         >
           {ampIndex > 0 ? (

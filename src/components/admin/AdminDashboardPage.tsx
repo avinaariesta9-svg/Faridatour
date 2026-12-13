@@ -23,9 +23,11 @@ import {
   Building2,
   Car,
   UserCheck,
+  BarChart3,
 } from 'lucide-react';
 import { useCms } from '../../context/CmsContext';
 import { AdminLoginPage } from './AdminLoginModal';
+import { AdminReportsPanel } from './AdminReportsPanel';
 import {
   SiteConfigData,
   CmsServiceItem,
@@ -39,7 +41,7 @@ interface AdminDashboardPageProps {
   onBackHome: () => void;
 }
 
-type AdminTab = 'teks' | 'kontak' | 'layanan' | 'artikel' | 'galeri' | 'keamanan';
+type AdminTab = 'teks' | 'kontak' | 'layanan' | 'artikel' | 'galeri' | 'laporan' | 'keamanan';
 
 export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   onBackHome,
@@ -63,6 +65,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
     authCheckingAdmin,
     currentUser,
     isAdmin,
+    isPrimaryAdmin,
     isBootstrappedAdmin,
     logoutAdmin,
     changeAdminPassword,
@@ -708,6 +711,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
           {(
             [
               { id: 'galeri', label: 'Foto Hotel, Taxi & Galeri', icon: ImageIcon },
+              { id: 'laporan', label: 'Statistik & Laporan Harian', icon: BarChart3 },
               { id: 'teks', label: 'Tulisan & Logo Website', icon: FileText },
               { id: 'kontak', label: 'WhatsApp & Deskripsi Hotel/Taxi', icon: PhoneCall },
               { id: 'layanan', label: 'Layanan Umroh & Haji', icon: Compass },
@@ -2684,6 +2688,12 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                   <strong className="text-[#063B2C]">{currentUser?.email}</strong>
                 </div>
                 <div>
+                  <span className="text-[#5C6F67]">Peran Otorisasi: </span>
+                  <strong className="text-[#8A6D34]">
+                    {isPrimaryAdmin ? 'Admin Utama (Primary Admin)' : 'Administrator CMS'}
+                  </strong>
+                </div>
+                <div>
                   <span className="text-[#5C6F67]">Firebase UID: </span>
                   <code className="text-[#063B2C]">{currentUser?.uid}</code>
                 </div>
@@ -2727,6 +2737,15 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
               )}
             </div>
           </div>
+        )}
+
+        {/* TAB 7: STATISTIK & LAPORAN HARIAN */}
+        {activeTab === 'laporan' && (
+          <AdminReportsPanel
+            adminReportEmail={siteConfig.email || 'fareda54254@gmail.com'}
+            onSuccess={showSuccess}
+            onError={showError}
+          />
         )}
       </div>
     </div>
