@@ -22,10 +22,15 @@ function parseRouteFromLocation(): {
   view: ViewMode;
   section: SectionId;
 } {
-  const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+  const pathname = (window.location.pathname.replace(/\/+$/, '') || '/').toLowerCase();
   const hash = (window.location.hash || '').toLowerCase();
 
-  if (pathname === '/admin' || pathname.startsWith('/admin/') || hash === '#admin') {
+  if (
+    pathname === '/admin' ||
+    pathname.startsWith('/admin/') ||
+    hash === '#admin' ||
+    hash.startsWith('#/admin')
+  ) {
     return { view: 'admin', section: 'beranda' };
   }
   if (hash === '#keunggulan') {
@@ -70,6 +75,10 @@ function AppContent() {
     if (viewMode === 'home') {
       void trackDailyVisit();
     }
+    document.title =
+      viewMode === 'admin'
+        ? 'Portal Admin | FARIDA TOUR & TRAVEL'
+        : 'FARIDA TOUR & TRAVEL | Salatiga · Informasi Umroh & Haji';
   }, [viewMode]);
 
   useEffect(() => {
@@ -149,13 +158,7 @@ function AppContent() {
     [viewMode]
   );
 
-  const openAdminPage = () => {
-    setViewMode('admin');
-    window.history.pushState(null, '', '/admin');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  // Hidden Protected Admin Route (/admin or #admin)
+  // Protected Admin Route (/admin, /admin/*, #admin)
   if (viewMode === 'admin') {
     return <AdminDashboardPage onBackHome={() => scrollToSection('beranda')} />;
   }
@@ -163,11 +166,7 @@ function AppContent() {
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#14221D]">
       {/* 1. HEADER */}
-      <Navbar
-        activeSection={activeSection}
-        onNavigate={scrollToSection}
-        onOpenAdmin={openAdminPage}
-      />
+      <Navbar activeSection={activeSection} onNavigate={scrollToSection} />
 
       <main className="flex-grow">
         {/* 2. HERO */}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, MessageCircle, Lock } from 'lucide-react';
+import { Menu, X, MessageCircle } from 'lucide-react';
 import { SectionId } from '../types';
 import { useCms } from '../context/CmsContext';
 import { BrandLogo } from './BrandLogo';
@@ -8,13 +8,11 @@ import { trackWhatsAppClick } from '../lib/analytics';
 interface NavbarProps {
   activeSection: SectionId;
   onNavigate: (id: SectionId) => void;
-  onOpenAdmin?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeSection,
   onNavigate,
-  onOpenAdmin,
 }) => {
   const { siteConfig } = useCms();
   const [isScrolled, setIsScrolled] = useState(false);
@@ -98,7 +96,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             })}
           </nav>
 
-          {/* Right Actions: WhatsApp + Mobile Hamburger + Hidden Admin Trigger */}
+          {/* Right Actions: WhatsApp + Mobile Hamburger */}
           <div className="flex items-center gap-2 shrink-0">
             <a
               href={waHref}
@@ -123,19 +121,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
-
-            {onOpenAdmin && (
-              <button
-                type="button"
-                onClick={onOpenAdmin}
-                aria-label="Akses Pengelola"
-                className={`p-1.5 rounded-full transition-opacity duration-300 opacity-15 hover:opacity-100 focus:opacity-100 focus:outline-none ${
-                  isScrolled ? 'text-[#064E3B]/50 hover:text-[#064E3B]' : 'text-white/40 hover:text-[#DFC793]'
-                }`}
-              >
-                <Lock className="w-3.5 h-3.5" />
-              </button>
-            )}
           </div>
         </div>
       </div>
